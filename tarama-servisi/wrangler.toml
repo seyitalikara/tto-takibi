@@ -1,0 +1,17 @@
+# TTO Takip · otomatik patent tarama servisi (Cloudflare Worker)
+# Komut satırıyla yayınlamak isteyenler için. Panelden (dashboard) kurulum: KURULUM.md
+name = "tto-tarama"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Firebase Console → Proje ayarları → Genel → "Proje kimliği"
+FIREBASE_PROJECT_ID = "ttotakibi"
+# kurumlar.js içindeki firebase.databaseURL değeri
+FIREBASE_DB_URL = "https://ttotakibi-default-rtdb.europe-west1.firebasedatabase.app"
+# TTO Takip'in yayınlandığı adres (yalnız alan adı, sonda / olmadan). Birden fazlaysa virgülle ayırın.
+ALLOWED_ORIGINS = "https://seyitalikara.github.io"
+
+# EPO anahtarları BU DOSYAYA YAZILMAZ. Şu komutlarla gizli olarak girilir:
+#   npx wrangler secret put EPO_OPS_KEY
+#   npx wrangler secret put EPO_OPS_SECRET

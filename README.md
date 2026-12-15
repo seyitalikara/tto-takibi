@@ -65,6 +65,26 @@ Buluşçular, dosya TTO ön inceleme aşamasındayken (Başvuru Alındı, Ön İ
 
 Kâğıt ortamdaki eski dosyalar için: **[ESKI_DOSYA_AKTARIMI.md](ESKI_DOSYA_AKTARIMI.md)**.
 
+## 🔎 Ön Araştırma (patent / yenilik / benzerlik taraması)
+
+Eski **TTO Arama Arşivi** uygulaması TTO Takip'in içine taşındı. Menüde **Ön Araştırma**, her dosyanın ayrıntısında **Ön Araştırma** bölümü vardır. Yalnızca TTO personeli görür; veriler `internal/{dosya}/arastirma` altında tutulur ve mevcut güvenlik kuralı buluşçuların erişimini engeller (kural dosyasında değişiklik gerekmez).
+
+- **Başlatma:** Dosya ayrıntısı → **Ön araştırmayı başlat**. Arama stratejisi Buluş Bildirim Formundan otomatik dolar (anahtar kelimeler, eksiklikler, yeni unsurlar, uygulama alanı). Sorumlu, dosyanın sorumlu personelidir; hedef tarih Ayarlar'daki süreye göre (varsayılan 15 gün) atanır ve **Süreler** listesine eklenir.
+- **Arama motorları:** Terimlerden her motorun sözdizimine uygun sorgular üretilir. **Aç ↗**, **Kopyala**, **Günlüğe aktar**.
+  - Patent / faydalı model: Espacenet, Google Patents, WIPO PATENTSCOPE, TÜRKPATENT, USPTO, Google Scholar / DergiPark
+  - Endüstriyel tasarım: TÜRKPATENT Tasarım, WIPO Global Design Database, DesignView, Google Patents, görsel arama
+  - Marka: TÜRKPATENT Marka, WIPO Global Brand Database, TMview, USPTO Trademark Search
+- **Tarama günlüğü:** Kaynak, sorgu, sonuç sayısı ve not. Sonuçsuz sorgular tek tıkla kaydedilir.
+- **Otomatik tarama:** EPO OPS üzerinden başlık/özet taraması, puanlama ve aile tekrarı eleme. Kurumun kendi ara servisi gerekir: **[tarama-servisi/KURULUM.md](tarama-servisi/KURULUM.md)**. Demo modunda kurgusal örnek sonuç üretilir.
+- **İncelenen belgeler:** X / Y / A (markada yüksek / orta / düşük benzerlik), karşılaştırma notu, Google Patents bağlantısı otomatik. Otomatik taramadan tek tıkla eklenir.
+- **Değerlendirme:** Türe göre ölçütler (yenilik, buluş basamağı, sanayiye uygulanabilirlik; tasarımda ayırt edici nitelik; markada ayırt edicilik ve karıştırılma ihtimali), genel öneri ve istem/kapsam önerisi. Buluşçunun ifşa beyanı (form, soru 8) yanında gösterilir.
+- **Kalite kontrol listesi:** TÜRKPATENT kontrolü, en az 3 kaynak, patent dışı literatür, kategorize belgeler gibi adımlar; eksikken "Rapor hazır" işaretlenirken uyarır.
+- **Rapor:** Yazdır / PDF, **Word** ve **dosya belgelerine kaydet** (yalnız TTO). Raporda "GİZLİ · TTO iç kullanım" ibaresi ve imza alanları vardır.
+- **Pano ve liste:** Genel Bakış'ta ön araştırma kartı; Ön Araştırma ekranında durum, sorumlu ve tür filtresi, geciken işler, Excel'e aktarma.
+- **Eski kayıtların aktarımı:** TTO Arama Arşivi klasöründe `TTO_Takip_Aktar.bat` çalıştırılır, oluşan `veri/takip_aktarim.json` Ön Araştırma → **Arama Arşivi'nden aktar** ile seçilip dosyalarla eşleştirilir.
+
+Dış portallara gönderilen terimler kurum dışına çıkar. Başvurusu yapılmamış buluşlarda ayırt edici ayrıntıları sorguya yazmayın. Sonuçsuz tarama yayımlanmamış başvuruları dışlayamaz ve patentlenebilirlik veya FTO görüşü yerine geçmez.
+
 ## 👥 Kim ne yapabilir?
 
 | İşlem | Koordinatör | Koord. Yrd. | Şef / Personel | Buluşçu |
@@ -106,13 +126,15 @@ Kurum Firebase'e bağlıyken (`kurumlar.js` içinde `firebase` ayarı doluyken) 
 
 ## 📦 Kurulum ve yayınlama
 
-Firebase kurulumu için **[FIREBASE_KURULUM.md](FIREBASE_KURULUM.md)** dosyasına bakın. Yayınlama JellyFish'teki gibi GitHub Pages ile yapılır.
+Firebase kurulumu için **[FIREBASE_KURULUM.md](FIREBASE_KURULUM.md)** dosyasına bakın. Yayınlama JellyFish'teki gibi GitHub Pages ile yapılır. Sürüm 1.4 ile gelen yeni dosyalar (`on_arastirma.js` ve `tarama-servisi/` klasörü) da depoya eklenmelidir: `git add on_arastirma.js tarama-servisi index.html README.md`. `tarama-servisi/` klasöründe gizli bilgi yoktur; EPO anahtarları yalnızca Cloudflare'e girilir.
 
 ## 📁 Dosyalar
 
 | Dosya | Açıklama |
 |---|---|
-| `index.html` | Uygulamanın tamamı |
+| `index.html` | Uygulamanın ana dosyası |
+| `on_arastirma.js` | Ön Araştırma modülü (arama motorları, tarama günlüğü, belgeler, değerlendirme, rapor) |
+| `tarama-servisi/` | Otomatik EPO taraması için Cloudflare Worker (`worker.js`, `wrangler.toml`, `KURULUM.md`) |
 | `kurumlar.js` | Platformdaki kurumlar, logoları, açılış sayfaları, varsayılan kurum ve Firebase ayarları |
 | `kurumlar/karabuk/` | Karabük Üniversitesi açılış sayfası (`giris.html`) — üniversitenin verdiği dosya buraya konur |
 | `logos/` | Kurum logoları (isteğe bağlı) |

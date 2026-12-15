@@ -205,7 +205,7 @@ const KURUMLAR = (Array.isArray(window.TTO_KURUMLAR) && window.TTO_KURUMLAR.leng
   {id:'hacettepe', name:'Hacettepe Üniversitesi', short:'HÜ', city:'Ankara', color:'#b91c1c', firebase:null}
 ];
 let TENANT = null; // seçili kurum
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 
 // ============================================================
 // SABİTLER
@@ -342,6 +342,7 @@ function makeFirebaseBackend(cfg, name){
     async signUp(e,p){ const c = await auth.createUserWithEmailAndPassword(e,p); try { await c.user.sendEmailVerification(); } catch(err){ console.warn(err); } },
     async sendVerify(){ if (auth.currentUser) await auth.currentUser.sendEmailVerification(); },
     async refreshUser(){ const u=auth.currentUser; if(!u) return null; await u.reload(); await u.getIdToken(true); return u2(auth.currentUser); },
+    async idToken(){ const u=auth.currentUser; return u ? u.getIdToken() : null; }, // otomatik tarama servisi için
     async resetPass(e){ await auth.sendPasswordResetEmail(e); },
     async signOut(){ await auth.signOut(); },
     // Koordinatör: yeni personel hesabı açar, uid döndürür
@@ -408,6 +409,7 @@ function makeDemoBackend(slug){
     async changeOwnPassword(oldP,newP){ await delay(); if (!cur) throw new Error('Oturum yok'); checkPass(cur.email, oldP); if ((newP||'').length<6) throw authErr('auth/weak-password'); setAt('__auth/'+ek(cur.email)+'/pass', newP); save(); },
     async sendVerify(){},
     async refreshUser(){ return cur?{...cur}:null; },
+    async idToken(){ return null; },
     async resetPass(){ await delay(); },
     async signOut(){ cur=null; localStorage.removeItem(SKEY); emitAuth(); },
     async get(p){ await delay(); return getAt(norm(p)); },
@@ -826,7 +828,7 @@ async function syncIndexes(){
 // ============================================================
 function buildNav(){
   const items = isStaff() ? [
-    ['dashboard','fa-gauge-high','Genel Bakış'], ['files','fa-folder-open','Dosyalar'], ['people','fa-users','Buluşçular'],
+    ['dashboard','fa-gauge-high','Genel Bakış'], ['files','fa-folder-open','Dosyalar'], ['arastirma','fa-magnifying-glass-chart','Ön Araştırma'], ['people','fa-users','Buluşçular'],
     ['staff','fa-id-badge','Personel'], ['settings','fa-sliders','Ayarlar']
   ] : [
     ['myfiles','fa-folder-open','Dosyalarım'], ['newapp','fa-circle-plus','Yeni Başvuru'], ['profile','fa-user','Profilim'], ['help','fa-circle-question','Süreç Nasıl İşler?']
@@ -859,6 +861,7 @@ function updateNavBadges(){
   Object.keys(PHASES).forEach(k => { const el=$('navc-'+k); if (el) el.textContent = fs.filter(f=>phaseOf(f)===k).length; });
   const newCount = fs.filter(f=>f.stage==='basvuru' || isResubmitted(f)).length; const b=$('navb-files');
   if (b) { b.textContent=newCount; b.className = newCount ? 'bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full' : 'hidden'; }
+  const ob=$('navb-arastirma'); if (ob && typeof oaRec==='function') { const late = fs.filter(f=>{ const a=oaRec(f.id); return a && ['acik','inceleme'].includes(a.status) && a.due && daysBetween(today(), a.due)<0; }).length; ob.textContent=late; ob.title='Hedef tarihi geçen ön araştırma'; ob.className = late ? 'bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full' : 'hidden'; }
 }
 
 // ============================================================
@@ -951,6 +954,7 @@ function deadlinesOf(f){
   if (pm && f.tpAppDate && ph!=='son') { const d=addMonths(f.tpAppDate, pm); if (daysBetween(today(), d) > -30) out.push({auto:true, title:'Rüçhan (yurt dışı başvuru) son günü', date:d, hint:'TÜRKPATENT başvurusu + '+pm+' ay'}); }
   const inr = S.internal[f.id];
   if (inr && inr.deadlines) Object.entries(inr.deadlines).forEach(([id,d]) => out.push({id, title:d.title, date:d.date, done:d.done}));
+  if (typeof oaDeadline==='function') { const od = oaDeadline(f); if (od) out.push(od); } // ön araştırma hedef tarihi
   return out.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 }
 function dueChip(date, done){
@@ -1235,6 +1239,7 @@ VIEWS.dashboard = {
           </div>
         </div>
         <div class="space-y-5">
+          ${typeof oaDashCard==='function'?oaDashCard():''}
           <div class="card p-5"><h3 class="font-bold mb-3"><i class="fas fa-calendar-days mr-2 text-red-500"></i>Yaklaşan süreler <span class="text-xs font-normal text-slate-400">(60 gün)</span></h3>
             ${dl.length?`<div class="space-y-2">${dl.slice(0,12).map(d=>`<button onclick="openDetail('${d.f.id}')" class="w-full text-left p-2.5 rounded-lg hover:bg-slate-50 border border-slate-100"><div class="flex items-center justify-between gap-2 mb-0.5"><span class="text-xs font-semibold text-slate-700">${esc(d.title)}${d.auto?' <i class="fas fa-wand-magic-sparkles text-slate-300" title="Otomatik hesaplandı"></i>':''}</span>${dueChip(d.date)}</div><div class="text-[11px] text-slate-400 truncate">${fmtD(d.date)} · ${esc(d.f.ttoNo||'')} ${esc(d.f.title)}</div></button>`).join('')}</div>`:'<p class="text-sm text-slate-400">Önümüzdeki 60 günde süre yok.</p>'}
           </div>
@@ -1295,7 +1300,7 @@ VIEWS.files = {
     }
     out.innerHTML = head + `<div class="card overflow-hidden"><div class="overflow-x-auto"><table class="tbl w-full min-w-[960px]"><thead><tr><th>Dosya</th><th>Tür</th><th>Buluşçular</th><th>Durum / Aşama</th><th>TÜRKPATENT</th><th>Tescil</th><th>Bekleme</th><th>Sorumlu</th></tr></thead><tbody>
       ${fs.map(f => { const inv=inventorsOf(f); return `<tr class="row" onclick="openDetail('${f.id}')">
-        <td class="max-w-[260px]"><div class="font-semibold text-slate-800 leading-snug">${esc(f.title)}</div>${ttoNoHtml(f)}${f.source==='portal'&&f.stage==='basvuru'?' <span class="chip bg-blue-100 text-blue-700 ml-1">Portal</span>':''}${isResubmitted(f)?' <span class="chip bg-emerald-100 text-emerald-700 ml-1"><i class="fas fa-rotate-left"></i>Düzeltildi</span>':''}${needsEvrak(f)?' <span class="chip bg-red-50 text-red-700 ml-1" title="Islak imzalı evrak EBYS\'den gelmedi"><i class="fas fa-file-signature"></i>EBYS bekleniyor</span>':''}</td>
+        <td class="max-w-[260px]"><div class="font-semibold text-slate-800 leading-snug">${esc(f.title)}</div>${ttoNoHtml(f)}${f.source==='portal'&&f.stage==='basvuru'?' <span class="chip bg-blue-100 text-blue-700 ml-1">Portal</span>':''}${isResubmitted(f)?' <span class="chip bg-emerald-100 text-emerald-700 ml-1"><i class="fas fa-rotate-left"></i>Düzeltildi</span>':''}${needsEvrak(f)?' <span class="chip bg-red-50 text-red-700 ml-1" title="Islak imzalı evrak EBYS\'den gelmedi"><i class="fas fa-file-signature"></i>EBYS bekleniyor</span>':''}${typeof oaChip==='function'?oaChip(f):''}</td>
         <td>${typeChip(f)}</td>
         <td class="text-xs text-slate-600 max-w-[200px]">${inv.slice(0,3).map(p=>esc(p.name)).join('<br>')}${inv.length>3?`<br><span class="text-slate-400">+${inv.length-3} kişi</span>`:''}</td>
         <td><div class="space-y-1">${phaseChip(f)}<div class="text-xs text-slate-600">${esc(stageOf(f).label)}</div><div class="text-[11px] text-slate-400">${fmtD(f.stageDate)}</div></div></td>
@@ -1622,6 +1627,7 @@ VIEWS.settings = {
       <div class="card p-5"><h3 class="font-bold mb-1">Hak talebi kararı için hatırlatma (ay)</h3>
         <p class="text-xs text-slate-500 mb-3">TTO'ya bildirim tarihinden itibaren bu süre sonunda "hak talebi kararı" hatırlatması gösterilir. Süreyi SMK m.121 ve üniversitenizin buluş yönergesine göre kontrol edip ayarlayın.</p>
         <input id="st-claim" type="number" min="1" max="24" class="inp !w-32" value="${c.claimMonths}" ${ro?'disabled':''}></div>
+      ${typeof oaSettingsCard==='function'?oaSettingsCard(ro):''}
       ${ro?'':`<div class="flex gap-2"><button onclick="saveSettings()" class="btn btn-p"><i class="fas fa-check"></i> Ayarları kaydet</button><button onclick="exportJson()" class="btn btn-s"><i class="fas fa-download"></i> Dosya verilerini yedekle (JSON)</button></div>`}
       <p class="text-xs text-slate-400">TTO Takip v${APP_VERSION} · ${B.kind==='demo'?'Demo modu':'Firebase'}</p>
     </div>`;
@@ -1634,7 +1640,9 @@ function realizedDurations(){
 async function saveSettings(){
   const exp = {}; Object.keys(TYPES).forEach(k => { const v = parseInt($('st-exp-'+k).value,10); exp[k] = v>0?v:DEFAULT_SETTINGS.expected[k]; });
   const claim = parseInt($('st-claim').value,10);
-  try { await B.set('settings', {orgName:$('st-org').value.trim()||DEFAULT_SETTINGS.orgName, ownerDefault:$('st-owner').value.trim()||DEFAULT_SETTINGS.ownerDefault, expected:exp, claimMonths: claim>0?claim:4}); toast('Ayarlar kaydedildi.','success'); } catch(e){ toast(errMsg(e),'error'); }
+  const oa = typeof oaSettingsValues==='function' ? oaSettingsValues() : {};
+  if (oa.scanUrl && !/^https:\/\//.test(oa.scanUrl)) return toast('Tarama servisi adresi https:// ile başlamalıdır.','error');
+  try { await B.set('settings', {...(S.settings||{}), orgName:$('st-org').value.trim()||DEFAULT_SETTINGS.orgName, ownerDefault:$('st-owner').value.trim()||DEFAULT_SETTINGS.ownerDefault, expected:exp, claimMonths: claim>0?claim:4, ...oa}); toast('Ayarlar kaydedildi.','success'); } catch(e){ toast(errMsg(e),'error'); }
 }
 function exportJson(){
   const data = {exportedAt:new Date().toISOString(), files:S.files, internal:S.internal, staff:S.staff, users:S.users, settings:S.settings};
@@ -1700,6 +1708,7 @@ function detailHtml(fid){
         staff?`<button onclick="openNoteModal('${fid}')" class="text-xs text-blue-600 hover:underline"><i class="fas fa-lock mr-1"></i>İç not ekle</button>`:'')}
     </div>
     <div class="lg:col-span-2">
+      ${staff&&typeof oaSectionHtml==='function'?section('Ön Araştırma','fa-magnifying-glass-chart', oaSectionHtml(fid)):''}
       ${section('Buluş Bildirim Formu','fa-file-signature', formSectionHtml(fid))}
       ${staff?section('Islak İmzalı Evrak (EBYS)','fa-file-signature', `<div class="rounded-xl border ${needsEvrak(f)?'border-red-200 bg-red-50/60':'border-emerald-200 bg-emerald-50/60'} p-3"><div class="mb-2">${evrakStatusHtml(f)||'<span class="text-xs text-slate-400">Bu aşamada takip edilmiyor.</span>'}</div>${f.ebys&&f.ebys.note?`<div class="text-xs text-slate-600 mb-2">${esc(f.ebys.note)}</div>`:''}<button onclick="openEbysModal('${fid}')" class="btn btn-s !py-1.5 text-xs"><i class="fas fa-inbox"></i> ${f.ebys?'EBYS kaydını düzenle':'EBYS ile geldi olarak işaretle'}</button></div>`):''}
       ${section('Buluşçular ('+inv.length+')', 'fa-users', `<div class="space-y-2">${inv.map(p=>`<div class="flex items-center gap-2.5 p-2 rounded-lg ${p.email&&ek(p.email)===S.user.ek?'bg-emerald-50':'bg-slate-50'}"><span class="w-8 h-8 rounded-full bg-white text-slate-600 text-xs font-bold flex items-center justify-center flex-shrink-0 border border-slate-200">${esc(initials(p.name))}</span><div class="min-w-0 flex-1"><div class="text-sm font-semibold truncate">${esc(p.name)}${p.email&&ek(p.email)===S.user.ek?' <span class="text-xs text-emerald-700 font-normal">(siz)</span>':''}</div><div class="text-[11px] text-slate-400 truncate">${esc(KINDS[p.kind]||'')}${p.unit?' · '+esc(p.unit):''}</div>${staff&&p.email?`<div class="text-[11px] text-slate-400 truncate">${esc(p.email)} ${S.users[ek(p.email)]?'<i class="fas fa-circle-check text-emerald-500" title="Kayıtlı kullanıcı"></i>':''}</div>`:''}</div>${p.share?`<span class="text-xs font-semibold text-slate-500">%${esc(p.share)}</span>`:''}</div>`).join('')}</div>`)}
@@ -2582,7 +2591,9 @@ const HELP_TXT = {
   red:'Başvuru reddedildi; ayrıntılar geçmişte yazılıdır.', geri:'Başvurudan vazgeçildi veya geri çekildi.', serbest:'Üniversite hak talep etmedi; buluş üzerindeki haklar buluşçuya bırakıldı.'
 };
 
-boot();
+// Ön Araştırma modülü (on_arastirma.js) yüklendikten sonra başlat
+document.addEventListener('DOMContentLoaded', boot);
 </script>
+<script src="on_arastirma.js?v=1.4"></script>
 </body>
 </html>
