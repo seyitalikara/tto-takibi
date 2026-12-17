@@ -35,7 +35,9 @@ Elden alınmış dilekçe, Buluş Bildirim Formu ve Ticarileştirme Ön Raporu g
     { "name": "Dr. Öğr. Üyesi Ad Soyad", "email": "ad.soyad@karabuk.edu.tr",
       "kind": "akademik",             // akademik | ogrenci | idari | harici
       "unit": "Mühendislik Fakültesi", "share": 25,
-      "tc": "…", "address": "…", "phone": "…",
+      "tc": "…", "birthDate": "1985-04-23",   // doğum tarihi (YYYY-AA-GG) — T.C. no ile birlikte zorunlu
+      "foreign": false, "nationality": null,  // yabancı uyruklu ise foreign: true, nationality: "Azerbaycan"
+      "address": "…", "phone": "…",
       "lead": true }                  // yürütücü
   ],
   "form": {

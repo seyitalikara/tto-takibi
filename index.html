@@ -1978,7 +1978,7 @@ function formProgress(form, personal, f){
   TOR_FIELDS.forEach(([k]) => items.push(!!(c[k]||'').trim()));
   const invs = f ? inventorsOf(f) : [];
   const pers = personal || {};
-  const tcOk = invs.filter(p => { const k=p.email?ek(p.email):null; return k && pers[k] && pers[k].tc; }).length;
+  const tcOk = invs.filter(p => { const k=p.email?ek(p.email):null; const d=k&&pers[k]; return d && d.tc && d.birthDate && (!d.foreign || (d.nationality||'').trim()); }).length;
   const done = items.filter(Boolean).length;
   return {pct: Math.round(done/items.length*100), done, total:items.length, tcOk, invCount:invs.length};
 }
@@ -2034,7 +2034,8 @@ function closeFormEditor(){ if (FE && FE.dirty && !FE.readOnly && !confirm('Kayd
 function feSet(path, val){ // "q2", "petition.date", "commercial.ozet", "q6.patentTR"
   if (!FE || FE.readOnly) return; const ps=path.split('.'); let o=FE.form; for (let i=0;i<ps.length-1;i++) { o[ps[i]] = o[ps[i]]||{}; o=o[ps[i]]; } o[ps[ps.length-1]] = val; FE.dirty=true; feMarkDirty();
 }
-function fePers(k, field, val){ if (!FE || !(isStaff() || k===S.user.ek)) return; FE.personal[k] = FE.personal[k]||{}; FE.personal[k][field]=val; FE.dirty=true; feMarkDirty(); if (field==='tc') feTcHint(k); }
+function fePers(k, field, val){ if (!FE || !(isStaff() || k===S.user.ek)) return; FE.personal[k] = FE.personal[k]||{}; FE.personal[k][field]=val; FE.dirty=true; feMarkDirty(); if (field==='tc') feTcHint(k);
+  if (field==='foreign') { const kid=k.replace(/[^\w]/g,'_'); const el=$('nat-'+kid); if (el) el.classList.toggle('hidden', !val); const lb=$('tc-lbl-'+kid); if (lb) lb.textContent = val?'T.C. / Yabancı Kimlik No':'T.C. Kimlik No'; feTcHint(k); } }
 function feMarkDirty(){ const el=$('fe-dirty'); if (el) el.classList.toggle('hidden', !FE.dirty); updateFeProgress(); }
 function feTcHint(k){ const el=$('tc-hint-'+k.replace(/[^\w]/g,'_')); if (!el) return; const v=(FE.personal[k]||{}).tc||''; el.innerHTML = !v ? '' : (/^\d{11}$/.test(v) ? (tcValid(v)?'<span class="text-emerald-600"><i class="fas fa-check"></i> Geçerli</span>':'<span class="text-red-500">Geçersiz T.C. no</span>') : '<span class="text-slate-400">Pasaport/yabancı no</span>'); }
 function updateFeProgress(){ const el=$('fe-prog'); if (!el||!FE) return; const pr=formProgress(FE.form, FE.personal, S.files[FE.fid]); el.style.width=pr.pct+'%'; $('fe-prog-t').textContent='%'+pr.pct; }
@@ -2087,12 +2088,17 @@ FE_TABS.people = () => {
         return `<div class="rounded-xl border ${k===F.leadKey?'border-blue-200 bg-blue-50/30':'border-slate-100'} p-4">
           <div class="flex items-center gap-2 mb-3"><span class="w-7 h-7 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">${i+1}</span><b class="text-sm">${esc(p.name)}</b>${k===F.leadKey?'<span class="chip bg-blue-100 text-blue-700">Yürütücü</span>':''}<span class="text-xs text-slate-400 ml-auto">${esc(p.email||'e-posta yok')} · Katkı payı: <b>${p.share!=null&&p.share!==''?'%'+esc(p.share):'—'}</b></span></div>
           ${!k?'<p class="text-xs text-amber-700">Bu buluşçunun e-postası yok; kişisel bilgileri Word çıktısında elle doldurulacak alan olarak bırakılır.</p>':
-          (mine?`<div class="grid grid-cols-3 gap-3"><div><label class="lbl">T.C. Kimlik No</label><input ${pdis} class="inp font-mono" maxlength="20" value="${esc(pd.tc||'')}" oninput="fePers('${k}','tc',this.value.trim())"><div id="tc-hint-${kid}" class="text-[11px] mt-0.5"></div></div>
+          (mine?`<div class="grid grid-cols-4 gap-3"><div><label class="lbl"><span id="tc-lbl-${kid}">${pd.foreign?'T.C. / Yabancı Kimlik No':'T.C. Kimlik No'}</span> <span class="text-red-500">*</span></label><input ${pdis} class="inp font-mono" maxlength="20" value="${esc(pd.tc||'')}" oninput="fePers('${k}','tc',this.value.trim())"><div id="tc-hint-${kid}" class="text-[11px] mt-0.5"></div></div>
+            <div><label class="lbl">Doğum Tarihi <span class="text-red-500">*</span></label><input ${pdis} type="date" class="inp" max="${today()}" value="${esc(pd.birthDate||'')}" onchange="fePers('${k}','birthDate',this.value)" oninput="fePers('${k}','birthDate',this.value)"></div>
             <div><label class="lbl">Telefon</label><input ${pdis} class="inp" value="${esc(pd.phone||'')}" oninput="fePers('${k}','phone',this.value)"></div>
             <div><label class="lbl">Birim</label><input class="inp bg-slate-50" value="${esc(p.unit||'')}" disabled></div>
-            <div class="col-span-3"><label class="lbl">Adres</label><input ${pdis} class="inp" value="${esc(pd.address||'')}" placeholder="Kurum / iş adresi" oninput="fePers('${k}','address',this.value)"></div></div>`
+            <div class="col-span-4 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2"><label class="flex items-center gap-2 text-sm font-medium cursor-pointer"><input ${pdis} type="checkbox" ${pd.foreign?'checked':''} onchange="fePers('${k}','foreign',this.checked)"> Yabancı uyruklu mu?</label>
+              <div id="nat-${kid}" class="${pd.foreign?'':'hidden'} mt-2 grid grid-cols-4 gap-3"><div class="col-span-2"><label class="lbl">Uyruğu (milliyeti) <span class="text-red-500">*</span></label><input ${pdis} class="inp" list="nat-dl" value="${esc(pd.nationality||'')}" placeholder="Örn: Azerbaycan, Pakistan, Almanya" oninput="fePers('${k}','nationality',this.value)"></div>
+                <div class="col-span-2 text-[11px] text-slate-500 self-end pb-1">Birden fazla uyruk varsa virgülle ayırarak yazabilirsiniz. T.C. kimlik no alanına yabancı kimlik no (99 ile başlayan) ya da pasaport no yazılabilir.</div></div></div>
+            <div class="col-span-4"><label class="lbl">Adres</label><input ${pdis} class="inp" value="${esc(pd.address||'')}" placeholder="Kurum / iş adresi" oninput="fePers('${k}','address',this.value)"></div></div>`
           :`<p class="text-xs text-slate-400"><i class="fas fa-lock mr-1"></i>Bu buluşçunun kişisel bilgileri yalnızca kendisi ve TTO tarafından görülür. Word çıktısında TTO tarafından doldurulur.</p>`)}
         </div>`; }).join('')}</div></div>
+    <datalist id="nat-dl"><option value="Afganistan"><option value="Almanya"><option value="Amerika Birleşik Devletleri"><option value="Arnavutluk"><option value="Avusturya"><option value="Azerbaycan"><option value="Bangladeş"><option value="Belçika"><option value="Bosna-Hersek"><option value="Bulgaristan"><option value="Cezayir"><option value="Çin"><option value="Endonezya"><option value="Etiyopya"><option value="Fas"><option value="Filistin"><option value="Fransa"><option value="Gana"><option value="Gürcistan"><option value="Hindistan"><option value="Hollanda"><option value="Irak"><option value="İngiltere"><option value="İran"><option value="İspanya"><option value="İtalya"><option value="Japonya"><option value="Kamerun"><option value="Kazakistan"><option value="Kenya"><option value="Kırgızistan"><option value="Kosova"><option value="Kuzey Kıbrıs Türk Cumhuriyeti"><option value="Kuzey Makedonya"><option value="Libya"><option value="Macaristan"><option value="Malezya"><option value="Mısır"><option value="Moğolistan"><option value="Moldova"><option value="Nijerya"><option value="Özbekistan"><option value="Pakistan"><option value="Romanya"><option value="Rusya"><option value="Somali"><option value="Sudan"><option value="Suriye"><option value="Suudi Arabistan"><option value="Tacikistan"><option value="Tunus"><option value="Türkmenistan"><option value="Ukrayna"><option value="Ürdün"><option value="Yemen"><option value="Yunanistan"></datalist>
   </div>`;
 };
 FE_TABS.questions = () => {
@@ -2167,7 +2173,7 @@ FE_TABS.output = () => {
     <div class="card p-4 bg-blue-50/50 border-blue-100 text-sm text-slate-700"><b><i class="fas fa-pen-nib mr-1 text-blue-700"></i>Islak imza ve paraf:</b> Word çıktısında her imza için boş imza alanı ve her sayfanın altında buluşçu paraf satırı bulunur. Çıktıyı yazdırıp tüm sayfaları paraflayın ve imza alanlarını <b>mavi mürekkepli kalemle</b> imzalayın. Taranmış imzalı nüshayı dosyaya belge olarak ekleyebilirsiniz.</div>
     <div class="card p-4 text-sm"><div class="font-semibold mb-2">Kontrol listesi</div><ul class="space-y-1 text-xs">
       <li>${pr.pct>=90?'✅':'⬜'} Form doluluğu: %${pr.pct} (${pr.done}/${pr.total} alan)</li>
-      <li>${pr.tcOk===pr.invCount?'✅':'⬜'} T.C. kimlik no girilen buluşçu: ${pr.tcOk}/${pr.invCount}${isStaff()?'':' (diğer buluşçuların bilgilerini yalnızca TTO görür)'}</li>
+      <li>${pr.tcOk===pr.invCount?'✅':'⬜'} T.C. kimlik no + doğum tarihi (yabancılarda uyruk) girilen buluşçu: ${pr.tcOk}/${pr.invCount}${isStaff()?'':' (diğer buluşçuların bilgilerini yalnızca TTO görür)'}</li>
       <li>${FE.form.figures.length?'✅':'⬜'} Word'e eklenecek şekil: ${FE.form.figures.length}</li>
       <li>${(()=>{const t=inventorsOf(f).reduce((a,p)=>a+(Number(p.share)||0),0);return t===100?'✅':'⬜';})()} Katkı payları toplamı %100</li></ul>
       <p class="text-[11px] text-slate-400 mt-2">Eksik alanlar Word çıktısında boş bırakılır; elle doldurulabilir.</p></div>
@@ -2182,7 +2188,7 @@ async function saveForm(){
     form.updatedAt = Date.now(); form.updatedByName = isStaff()?S.me.name:((S.profile&&S.profile.name)||S.user.email);
     await B.set('forms/'+FE.fid, form);
     const upd = {};
-    Object.entries(FE.personal).forEach(([k,v]) => { if (isStaff() || k===S.user.ek) upd['formPersonal/'+FE.fid+'/'+k] = {tc:(v.tc||'').trim()||null, address:(v.address||'').trim()||null, phone:(v.phone||'').trim()||null}; });
+    Object.entries(FE.personal).forEach(([k,v]) => { if (isStaff() || k===S.user.ek) upd['formPersonal/'+FE.fid+'/'+k] = {tc:(v.tc||'').trim()||null, birthDate:v.birthDate||null, foreign:v.foreign?true:null, nationality:v.foreign?((v.nationality||'').trim()||null):null, address:(v.address||'').trim()||null, phone:(v.phone||'').trim()||null}; });
     if (Object.keys(upd).length) await B.update('', upd);
     FE.dirty=false; feMarkDirty();
     toast(!isStaff() && S.files[FE.fid] && S.files[FE.fid].stage==='eksik' ? 'Form kaydedildi. Dosyanın TTO\'ya dönmesi için "TTO\'ya gönder" düğmesine basın.' : 'Form kaydedildi.', 'success');
@@ -2241,7 +2247,7 @@ function TBL(widths, rows, o={}){
   return `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a,c)=>a+c,0)}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>${P('',{after:60})}`;
 }
 const PAGE_W = 11906, MARG = 1020, CW = PAGE_W - 2*MARG; // A4, ~1.8 cm kenar
-function invInfo(p, personal){ const k = p.email?ek(p.email):null; const pd = (k && personal[k])||{}; return {name:p.name, tc:pd.tc||'', address:pd.address||p.unit||'', phone:pd.phone||'', email:p.email||'', share:(p.share!=null&&p.share!=='')?'%'+p.share:''}; }
+function invInfo(p, personal){ const k = p.email?ek(p.email):null; const pd = (k && personal[k])||{}; return {name:p.name, tc:pd.tc||'', birthDate:fmtD(pd.birthDate||''), nationality: pd.foreign ? (pd.nationality||'') : ((pd.tc||pd.birthDate)?'T.C.':''), address:pd.address||p.unit||'', phone:pd.phone||'', email:p.email||'', share:(p.share!=null&&p.share!=='')?'%'+p.share:''}; }
 function sigLine(label){ return [P(R(label,{b:true}),{align:'center',after:20}), P(R('Tarih: ...../...../..........   İmza:',{sz:18,color:'404040'}),{align:'center',after:0})]; }
 
 function docPetition(f, form, personal){
@@ -2267,6 +2273,7 @@ function docBBF(f, form, personal, images, rels){
   const lead = invs.find(p=>p.email&&ek(p.email)===form.leadKey);
   const personRows = (title, p) => { const x=invInfo(p, personal); return [
     TR([TC(P(R(title,{b:true,sz:18}),{after:0}),{w:L, shade:'F2F2F2'}), TC(P(R(x.name),{align:'center',after:0}),{w:C1}), TC(P(R('T.C. No: '+(x.tc||'')),{after:0}),{w:C2})]),
+    TR([TC(P(R('Doğum Tarihi / Uyruğu',{sz:18}),{after:0}),{w:L}), TC(P(R(x.birthDate),{align:'center',after:0}),{w:C1}), TC(P(R('Uyruğu: '+(x.nationality||'')),{after:0}),{w:C2})]),
     TR([TC(P(R('Adres',{sz:18}),{after:0}),{w:L}), TC(P(R(x.address),{after:0}),{w:C1+C2, span:2})]),
     TR([TC(P(R('Telefon / E-Posta',{sz:18}),{after:0}),{w:L}), TC(P(R(x.phone),{after:0}),{w:C1}), TC(P(R(x.email),{after:0}),{w:C2})]),
     TR([TC(P(R('Buluş üzerindeki katkı payı',{sz:18}),{after:0}),{w:L}), TC(P(R(x.share),{align:'center',after:0}),{w:C1+C2, span:2})])
@@ -2399,7 +2406,7 @@ function zipStore(entries){
 // ---------- JSON içe / dışa aktarım (eski dosyaların dijitalleştirilmesi) ----------
 async function exportFormJson(fid){
   const f=S.files[fid]; const d = await loadFormData(fid);
-  const inventors = inventorsOf(f).map(p => { const k=p.email?ek(p.email):null; const pd=(k&&d.personal[k])||{}; return {name:p.name, email:p.email||null, kind:p.kind||null, unit:p.unit||null, share:p.share??null, tc:pd.tc||null, address:pd.address||null, phone:pd.phone||null, lead:!!(k&&k===d.form.leadKey)}; });
+  const inventors = inventorsOf(f).map(p => { const k=p.email?ek(p.email):null; const pd=(k&&d.personal[k])||{}; return {name:p.name, email:p.email||null, kind:p.kind||null, unit:p.unit||null, share:p.share??null, tc:pd.tc||null, birthDate:pd.birthDate||null, foreign:!!pd.foreign, nationality:pd.foreign?(pd.nationality||null):null, address:pd.address||null, phone:pd.phone||null, lead:!!(k&&k===d.form.leadKey)}; });
   const {leadKey, updatedAt, updatedByName, ...form} = d.form;
   const out = {format:'tto-takip-bbf', version:1, exportedAt:new Date().toISOString(), kurum:TENANT?TENANT.id:null,
     file:{ttoNo:f.ttoNo||null, type:f.type, title:f.title, summary:f.summary||null, owner:f.owner||null, ttoDate:ttoDateOf(f), stage:f.stage, stageDate:f.stageDate||null, tpAppDate:f.tpAppDate||null, tpAppNo:f.tpAppNo||null, pubDate:f.pubDate||null, regDate:f.regDate||null, regNo:f.regNo||null},
@@ -2442,7 +2449,7 @@ async function importOne(it){
   const inv = {}; const pers = {}; let leadKey = null;
   (x.inventors||[]).forEach((p,i) => { const email=(p.email||'').trim().toLowerCase()||null; const key = email?ek(email):'x'+pushId();
     inv[key] = {name:p.name, email, kind:p.kind||'akademik', unit:p.unit||null, share:p.share==null||p.share===''?null:Number(String(p.share).replace('%','')), order:i};
-    if (email && (p.tc||p.address||p.phone)) pers[key] = {tc:p.tc||null, address:p.address||null, phone:p.phone||null};
+    if (email && (p.tc||p.birthDate||p.address||p.phone||p.nationality)) pers[key] = {tc:p.tc||null, birthDate:p.birthDate||null, foreign:(p.foreign||p.nationality)?true:null, nationality:p.nationality||null, address:p.address||null, phone:p.phone||null};
     if (p.lead && email) leadKey = key; });
   const stage = STAGES[F.stage] ? F.stage : 'basvuru';
   const base = {type:TYPES[F.type]?F.type:'patent', title:F.title, summary:F.summary||null, owner:F.owner||setting().ownerDefault, ttoDate:F.ttoDate||today(), stage, stageDate:F.stageDate||F.ttoDate||today(),

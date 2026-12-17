@@ -26,6 +26,9 @@
       "unit": "Mühendislik Fak. / Makine Müh.",
       "share": 25,
       "tc": "Buraya 11 haneli T.C. kimlik no",
+      "birthDate": null,
+      "foreign": false,
+      "nationality": null,
       "address": "Mühendislik Fakültesi, Demir Çelik Kampüsü",
       "phone": null,
       "lead": true
@@ -37,6 +40,9 @@
       "unit": "Mühendislik Fak. / Makine Müh.",
       "share": 20,
       "tc": null,
+      "birthDate": null,
+      "foreign": false,
+      "nationality": null,
       "address": null,
       "phone": null,
       "lead": false
@@ -48,6 +54,9 @@
       "unit": "Mekatronik Müh. (Yüksek Lisans)",
       "share": 15,
       "tc": null,
+      "birthDate": null,
+      "foreign": false,
+      "nationality": null,
       "address": null,
       "phone": null,
       "lead": false
@@ -59,6 +68,9 @@
       "unit": "ABC Makina Ltd. Şti. (örnek)",
       "share": 15,
       "tc": null,
+      "birthDate": null,
+      "foreign": false,
+      "nationality": null,
       "address": null,
       "phone": null,
       "lead": false
@@ -70,6 +82,9 @@
       "unit": "Teknoloji Fak. / Enerji Sist. Müh.",
       "share": 15,
       "tc": null,
+      "birthDate": null,
+      "foreign": false,
+      "nationality": null,
       "address": null,
       "phone": null,
       "lead": false
@@ -81,6 +96,9 @@
       "unit": "Bilgisayar Müh. (Lisans)",
       "share": 10,
       "tc": null,
+      "birthDate": null,
+      "foreign": false,
+      "nationality": null,
       "address": null,
       "phone": null,
       "lead": false
