@@ -2190,11 +2190,23 @@ async function saveForm(){
   try {
     const form = JSON.parse(JSON.stringify(FE.form));
     form.updatedAt = Date.now(); form.updatedByName = isStaff()?S.me.name:((S.profile&&S.profile.name)||S.user.email);
-    await B.set('forms/'+FE.fid, form);
+    try { await B.set('forms/'+FE.fid, form); } catch(fe){ console.warn('forms kaydı reddedildi', fe); throw fe; }
     const upd = {};
     Object.entries(FE.personal).forEach(([k,v]) => { if (FE.pDirty && FE.pDirty[k]) upd['formPersonal/'+FE.fid+'/'+k] = {tc:(v.tc||'').trim()||null, birthDate:v.birthDate||null, foreign:v.foreign?true:null, nationality:v.foreign?((v.nationality||'').trim()||null):null, address:(v.address||'').trim()||null, phone:(v.phone||'').trim()||null}; });
-    if (Object.keys(upd).length) await B.update('', upd);
-    FE.pDirty = {}; FE.dirty=false; feMarkDirty();
+    let persWarn = '';
+    if (Object.keys(upd).length) {
+      try { await B.update('', upd); FE.pDirty = {}; }
+      catch(pe) { // Firebase kuralları henüz güncellenmemişse: en azından kendi bilgilerini kaydet
+        console.warn('formPersonal toplu kayıt reddedildi', pe);
+        const own = 'formPersonal/'+FE.fid+'/'+S.user.ek; const keep = {};
+        if (upd[own]) { try { await B.set(own, upd[own]); } catch(oe){ keep[S.user.ek]=true; } }
+        Object.keys(upd).forEach(p => { const k=p.split('/').pop(); if (k!==S.user.ek) keep[k]=true; });
+        FE.pDirty = keep;
+        persWarn = 'Form kaydedildi, ancak diğer buluşçuların kişisel bilgileri kaydedilemedi (veritabanı izin vermedi). TTO\'ya bildirin: Firebase güvenlik kurallarının güncel sürümü yayınlanmalı.';
+      }
+    }
+    FE.dirty = Object.keys(FE.pDirty||{}).length>0; feMarkDirty();
+    if (persWarn) { busy(btn,false); return toast(persWarn,'error'); }
     toast(!isStaff() && S.files[FE.fid] && S.files[FE.fid].stage==='eksik' ? 'Form kaydedildi. Dosyanın TTO\'ya dönmesi için "TTO\'ya gönder" düğmesine basın.' : 'Form kaydedildi.', 'success');
     if (!isStaff()) { renderFormEditor(); showEvrakPopup(FE.fid, 1, 'Formunuz <b>kaydedildi</b>. Sıradaki adım: <b>Word çıktısını indirin</b>, tüm buluşçulara mavi kalemle imzalatın ve Rektörlük Evrak Kayıt Birimine elden teslim edin.'); }
     if (!isStaff()) notifyStaff(form.updatedByName+' "'+S.files[FE.fid].title+'" buluş bildirim formunu güncelledi.', FE.fid).catch(()=>{});
