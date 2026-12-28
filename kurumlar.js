@@ -39,10 +39,9 @@ window.TTO_KURUMLAR = [
     name: 'Karabük Üniversitesi',
     short: 'KBÜ',
     city: 'Karabük',
-    color: '#1d4ed8',
-    logo: '',
-    // Karabük Üniversitesi'nin verdiği açılış sayfası. Bu klasördeki dosyayı
-    // kurumun gönderdiği dosyayla değiştirmeniz yeterlidir.
+    color: '#0B6FE1',
+    logo: 'logos/karabuk.png',
+    // Karabük Üniversitesi kurumsal açılış sayfası.
     landing: 'kurumlar/karabuk/giris.html',
     firebase: {
       apiKey: "AIzaSyDHGKMLd30rKX_DWF_HKKSrxIfTxf0D_V4",

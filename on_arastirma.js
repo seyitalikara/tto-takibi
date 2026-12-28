@@ -337,26 +337,26 @@ async function oaStart(fid, open){
 // ============================================================
 function oaSectionHtml(fid){
   const f=S.files[fid], a=oaRec(fid);
-  if (!a) return `<div class="rounded-xl border border-dashed border-violet-200 bg-violet-50/40 p-3">
+  if (!a) return `<div class="rounded border border-dashed border-blue-200 bg-blue-50/40 p-3">
     <p class="text-xs text-slate-600 mb-2.5">Bu dosya için henüz ön araştırma (yenilik / benzerlik taraması) başlatılmadı. Arama stratejisi Buluş Bildirim Formundan otomatik doldurulur.</p>
-    <button onclick="oaStart('${fid}')" class="btn btn-p !py-1.5 text-xs !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-magnifying-glass-chart"></i> Ön araştırmayı başlat</button></div>`;
+    <button onclick="oaStart('${fid}')" class="btn btn-p !py-1.5 text-xs"><i class="fas fa-magnifying-glass-chart"></i> Ön araştırmayı başlat</button></div>`;
   const hits=oaList(a.hits), runs=oaList(a.runs), pr=oaProgress(f,a), ev=a.eval||{};
   const cnt = c => hits.filter(h=>h.category===c).length;
   const cats = oaKind(f)==='marka' ? ['yuksek','orta','dusuk'] : ['X','Y','A'];
   const ov = ev.overall ? oaOverallOpts(f)[ev.overall] : '';
-  return `<div class="rounded-xl border border-violet-100 bg-violet-50/40 p-3">
+  return `<div class="rounded border border-blue-100 bg-blue-50/40 p-3">
     <div class="flex items-center justify-between gap-2 mb-2">${oaStatusChip(a.status)}<span class="text-[11px] text-slate-500">${esc(a.assigneeName||'')}${a.due&&['acik','inceleme'].includes(a.status)?' · '+dueChip(a.due):''}</span></div>
     <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1"><span>Kontrol listesi</span><span>%${pr}</span></div>
-    <div class="h-1.5 bg-white rounded-full overflow-hidden mb-2.5"><div class="h-full rounded-full ${pr>=100?'bg-emerald-500':'bg-violet-500'}" style="width:${pr}%"></div></div>
+    <div class="h-1.5 bg-white rounded-full overflow-hidden mb-2.5"><div class="h-full rounded-full ${pr>=100?'bg-emerald-500':'bg-[#0B6FE1]'}" style="width:${pr}%"></div></div>
     <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 mb-2.5"><span><b>${runs.length}</b> tarama</span><span class="text-slate-300">·</span><span><b>${hits.length}</b> belge</span>${cats.map(c=>cnt(c)?`<span class="ml-1">${oaCatChip(f,c)} ${cnt(c)}</span>`:'').join('')}</div>
     ${ov?`<div class="mb-2.5"><span class="chip ${oaOverallCls(ev.overall)} !whitespace-normal !rounded-md !text-left">${esc(ov)}</span></div>`:''}
-    <div class="flex flex-wrap gap-1.5"><button onclick="oaOpen('${fid}')" class="btn btn-p !py-1.5 text-xs !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-magnifying-glass-chart"></i> Çalışma alanını aç</button>
+    <div class="flex flex-wrap gap-1.5"><button onclick="oaOpen('${fid}')" class="btn btn-p !py-1.5 text-xs"><i class="fas fa-magnifying-glass-chart"></i> Çalışma alanını aç</button>
       <button onclick="oaOpen('${fid}','rapor')" class="btn btn-s !py-1.5 text-xs"><i class="fas fa-file-lines"></i> Rapor</button></div>
   </div>`;
 }
 function oaChip(f){
   const a = oaRec(f.id);
-  if (!a) return ['basvuru','on_inceleme'].includes(f.stage) ? ' <span class="chip bg-violet-50 text-violet-700 ml-1" title="Ön araştırma başlatılmadı"><i class="fas fa-magnifying-glass-chart"></i>Araştırma yok</span>' : '';
+  if (!a) return ['basvuru','on_inceleme'].includes(f.stage) ? ' <span class="chip bg-blue-50 text-[#0B6FE1] ml-1" title="Ön araştırma başlatılmadı"><i class="fas fa-magnifying-glass-chart"></i>Araştırma yok</span>' : '';
   const s = OA_STATUS[a.status]||OA_STATUS.acik;
   const late = ['acik','inceleme'].includes(a.status) && a.due && daysBetween(today(), a.due) < 0;
   return ` <span class="chip ${late?'bg-red-50 text-red-700':s.cls} ml-1" title="Ön araştırma: ${esc(s.label)}"><i class="fas fa-magnifying-glass-chart"></i>${late?'Araştırma gecikti':s.label}</span>`;
@@ -373,15 +373,15 @@ function oaDashCard(){
   const mine = open.filter(x=>x.a.assignee===S.user.ek);
   const notStarted = fs.filter(f=>['basvuru','on_inceleme'].includes(f.stage) && !oaRec(f.id));
   const rows = [...late, ...mine.filter(x=>!late.includes(x))].slice(0,5);
-  return `<div class="card p-5 border-violet-200">
-    <div class="flex items-center justify-between mb-3"><h3 class="font-bold"><i class="fas fa-magnifying-glass-chart mr-2 text-violet-600"></i>Ön araştırma</h3><button onclick="goto('arastirma')" class="text-xs text-violet-700 hover:underline">Tümü →</button></div>
+  return `<div class="card p-5 border-t-[3px] !border-t-[#0B6FE1]">
+    <div class="flex items-center justify-between mb-3"><h3 class="font-bold text-[#0B2239]"><i class="fas fa-magnifying-glass-chart mr-2 text-[#0B6FE1]"></i>Ön araştırma</h3><button onclick="goto('arastirma')" class="text-xs text-[#0B6FE1] font-semibold hover:underline">Tümü →</button></div>
     <div class="grid grid-cols-3 gap-2 mb-3 text-center">
-      <div class="rounded-lg bg-blue-50 py-2"><div class="text-lg font-bold text-blue-700">${open.length}</div><div class="text-[10px] text-slate-500">Açık</div></div>
-      <div class="rounded-lg ${late.length?'bg-red-50':'bg-slate-50'} py-2"><div class="text-lg font-bold ${late.length?'text-red-700':'text-slate-500'}">${late.length}</div><div class="text-[10px] text-slate-500">Geciken</div></div>
-      <div class="rounded-lg bg-violet-50 py-2"><div class="text-lg font-bold text-violet-700">${notStarted.length}</div><div class="text-[10px] text-slate-500">Başlatılmadı</div></div>
+      <div class="rounded bg-blue-50 py-2"><div class="text-lg font-bold text-[#0B6FE1]">${open.length}</div><div class="text-[10px] text-slate-500">Açık</div></div>
+      <div class="rounded ${late.length?'bg-red-50':'bg-slate-50'} py-2"><div class="text-lg font-bold ${late.length?'text-[#E10B0B]':'text-slate-500'}">${late.length}</div><div class="text-[10px] text-slate-500">Geciken</div></div>
+      <div class="rounded bg-sky-50 py-2"><div class="text-lg font-bold text-sky-700">${notStarted.length}</div><div class="text-[10px] text-slate-500">Başlatılmadı</div></div>
     </div>
-    ${rows.length?`<div class="space-y-1.5">${rows.map(({f,a})=>`<button onclick="oaOpen('${f.id}')" class="w-full text-left p-2 rounded-lg border border-slate-100 hover:bg-slate-50"><div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold truncate">${esc(f.title)}</span>${a.due?dueChip(a.due):''}</div><div class="text-[11px] text-slate-400">${esc(f.ttoNo||'')} · ${esc(a.assigneeName||'')}${a.assignee===S.user.ek?' (siz)':''}</div></button>`).join('')}</div>`
-      : (notStarted.length?`<button onclick="S.oaF={...(S.oaF||{}),st:'yok'};goto('arastirma')" class="text-xs text-violet-700 hover:underline">${notStarted.length} dosyada ön araştırma başlatılmadı →</button>`:'<p class="text-xs text-slate-400">Bekleyen ön araştırma yok.</p>')}
+    ${rows.length?`<div class="space-y-1.5">${rows.map(({f,a})=>`<button onclick="oaOpen('${f.id}')" class="w-full text-left p-2 rounded border border-slate-100 hover:bg-blue-50/40"><div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold truncate">${esc(f.title)}</span>${a.due?dueChip(a.due):''}</div><div class="text-[11px] text-slate-400">${esc(f.ttoNo||'')} · ${esc(a.assigneeName||'')}${a.assignee===S.user.ek?' (siz)':''}</div></button>`).join('')}</div>`
+      : (notStarted.length?`<button onclick="S.oaF={...(S.oaF||{}),st:'yok'};goto('arastirma')" class="text-xs text-[#0B6FE1] font-semibold hover:underline">${notStarted.length} dosyada ön araştırma başlatılmadı →</button>`:'<p class="text-xs text-slate-400">Bekleyen ön araştırma yok.</p>')}
   </div>`;
 }
 
@@ -435,16 +435,16 @@ function oaRenderHead(){
   const el=$('oa-head'), nav=$('oa-nav'); if (!el) return;
   const f=S.files[OA.fid], a=oaRec(OA.fid); const pr=oaProgress(f,a);
   const staffOpts = oaStaffList().map(s=>`<option value="${esc(ek(s.email))}" ${a.assignee===ek(s.email)?'selected':''}>${esc(s.name)}</option>`).join('');
-  el.innerHTML = `<div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
-    <div class="flex-1 min-w-[260px]"><div class="text-[11px] font-semibold text-violet-700 uppercase tracking-wide"><i class="fas fa-magnifying-glass-chart mr-1"></i>Ön Araştırma · ${esc(typeOf(f).label)} ${f.ttoNo?'· <span class="font-mono">'+esc(f.ttoNo)+'</span>':''}</div><h3 class="font-bold text-lg leading-snug truncate" title="${esc(f.title)}">${esc(f.title)}</h3></div>
+  el.innerHTML = `<div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center gap-3">
+    <div class="flex-1 min-w-[260px]"><div class="text-[11px] font-bold text-[#0B6FE1] uppercase tracking-wide"><i class="fas fa-magnifying-glass-chart mr-1"></i>Ön Araştırma · ${esc(typeOf(f).label)} ${f.ttoNo?'· <span class="font-mono">'+esc(f.ttoNo)+'</span>':''}</div><h3 class="font-bold text-lg text-[#0B2239] leading-snug truncate" title="${esc(f.title)}">${esc(f.title)}</h3></div>
     <div><label class="lbl !mb-0.5">Durum</label><select class="inp !py-1.5 !w-auto" onchange="oaSetStatus(this.value)">${Object.entries(OA_STATUS).map(([k,s])=>`<option value="${k}" ${a.status===k?'selected':''}>${s.label}</option>`).join('')}</select></div>
     <div><label class="lbl !mb-0.5">Sorumlu</label><select class="inp !py-1.5 !w-auto max-w-[170px]" onchange="oaSetAssignee(this.value)">${a.assignee&&!S.staff[a.assignee]?`<option value="${esc(a.assignee)}" selected>${esc(a.assigneeName||a.assignee)}</option>`:''}${staffOpts}</select></div>
     <div><label class="lbl !mb-0.5">Hedef tarih</label><input type="date" class="inp !py-1.5 !w-auto" value="${esc(a.due||'')}" onchange="oaSetDue(this.value)"></div>
-    <div class="w-32"><div class="flex justify-between text-[11px] text-slate-500 mb-0.5"><span>Kontrol listesi</span><span>%${pr}</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${pr>=100?'bg-emerald-500':'bg-violet-500'} rounded-full" style="width:${pr}%"></div></div></div>
+    <div class="w-32"><div class="flex justify-between text-[11px] text-slate-500 mb-0.5"><span>Kontrol listesi</span><span>%${pr}</span></div><div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${pr>=100?'bg-emerald-500':'bg-[#0B6FE1]'} rounded-full" style="width:${pr}%"></div></div></div>
     <span id="oa-dirty" class="${OA.dirty?'':'hidden'}"><span class="chip bg-amber-100 text-amber-800">Kaydedilmedi</span></span>
-    <button onclick="oaClose()" class="w-9 h-9 rounded-lg text-slate-400 hover:bg-slate-100"><i class="fas fa-xmark"></i></button>
+    <button onclick="oaClose()" class="w-9 h-9 rounded text-slate-400 hover:bg-slate-100"><i class="fas fa-xmark"></i></button>
   </div>`;
-  if (nav) nav.innerHTML = OA_TABS.map(([k,i,l])=>{ const b=oaTabBadge(k,f,a); return `<button onclick="oaTab('${k}')" class="w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${OA.tab===k?'bg-white shadow-sm font-semibold text-violet-700':'text-slate-600 hover:bg-white'}"><i class="fas ${i} w-4 text-center"></i><span class="flex-1">${l}</span>${b!==''&&b>0?`<span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-1.5 rounded-full">${b}</span>`:''}</button>`; }).join('')
+  if (nav) nav.innerHTML = OA_TABS.map(([k,i,l])=>{ const b=oaTabBadge(k,f,a); return `<button onclick="oaTab('${k}')" class="w-full text-left px-3 py-2 rounded text-sm flex items-center gap-2 ${OA.tab===k?'bg-[#0B6FE1] text-white shadow-sm font-semibold':'text-slate-600 hover:bg-white'}"><i class="fas ${i} w-4 text-center"></i><span class="flex-1">${l}</span>${b!==''&&b>0?`<span class="text-[10px] font-bold ${OA.tab===k?'bg-white/20 text-white':'bg-slate-200 text-slate-600'} px-1.5 rounded">${b}</span>`:''}</button>`; }).join('')
     + `<div class="pt-4 text-[11px] text-slate-400 leading-snug px-1"><i class="fas fa-lock mr-1"></i>Ön araştırma kayıtlarını yalnızca TTO personeli görür; buluşçular göremez.</div>`;
 }
 function oaRenderPane(){ const p=$('oa-pane'); if (!p || !OA.fid) return; const sc=p.scrollTop; p.innerHTML = OA_PANES[OA.tab](); p.scrollTop=sc; }
@@ -475,8 +475,8 @@ async function oaSetAssignee(k){ const fid=OA.fid, s=S.staff[k]; if (!s) return;
 async function oaSetDue(d){ const fid=OA.fid; try { await oaUpdate(fid, {due:d||null}, d?'Hedef tarih: '+fmtD(d):'Hedef tarih kaldırıldı'); } catch(e){ toast(errMsg(e),'error'); } }
 
 const OA_PANES = {};
-function oaCard(title, icon, body, right){ return `<div class="card p-5 mb-5"><div class="flex items-center justify-between gap-3 mb-3"><h4 class="font-bold text-sm"><i class="fas ${icon} mr-2 text-violet-600"></i>${title}</h4>${right||''}</div>${body}</div>`; }
-function oaSaveBar(){ return `<div class="sticky bottom-0 -mx-6 -mb-6 px-6 py-3 bg-white/95 border-t border-slate-100 flex items-center gap-3 backdrop-blur"><button onclick="oaSaveDraft()" class="btn btn-p !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-floppy-disk"></i> Kaydet</button><span id="oa-save-hint" class="${OA.dirty?'':'hidden'} text-xs text-amber-700"><i class="fas fa-circle-exclamation mr-1"></i>Kaydedilmemiş değişiklikler var</span></div>`; }
+function oaCard(title, icon, body, right){ return `<div class="card p-5 mb-5"><div class="flex items-center justify-between gap-3 mb-3"><h4 class="font-bold text-sm text-[#0B2239]"><i class="fas ${icon} mr-2 text-[#0B6FE1]"></i>${title}</h4>${right||''}</div>${body}</div>`; }
+function oaSaveBar(){ return `<div class="sticky bottom-0 -mx-6 -mb-6 px-6 py-3 bg-white/95 border-t border-slate-200 flex items-center gap-3 backdrop-blur"><button onclick="oaSaveDraft()" class="btn btn-p"><i class="fas fa-floppy-disk"></i> Kaydet</button><span id="oa-save-hint" class="${OA.dirty?'':'hidden'} text-xs text-amber-700"><i class="fas fa-circle-exclamation mr-1"></i>Kaydedilmemiş değişiklikler var</span></div>`; }
 
 // ---------- 1. GENEL BAKIŞ ----------
 OA_PANES.ozet = () => {
@@ -485,17 +485,17 @@ OA_PANES.ozet = () => {
   const last = oaList(a.scans).sort((x,y)=>(y.at||0)-(x.at||0))[0];
   const cats = Object.keys(oaCatsFor(f));
   return `
-  <div class="flex items-center gap-0 mb-6">${steps.map((k,i)=>{ const s=OA_STATUS[k]; const done=i<cur, on=i===cur; return `<div class="flex-1 flex items-center"><div class="flex flex-col items-center text-center min-w-[80px]"><span class="w-9 h-9 rounded-full flex items-center justify-center text-sm ${on?'bg-violet-600 text-white step-cur':done?'bg-violet-100 text-violet-700':'bg-slate-100 text-slate-400'}"><i class="fas ${done?'fa-check':s.icon}"></i></span><span class="text-[11px] mt-1 ${on?'font-bold text-violet-700':'text-slate-500'}">${s.label}</span></div>${i<steps.length-1?`<div class="flex-1 h-0.5 ${i<cur?'bg-violet-300':'bg-slate-200'} -mt-4"></div>`:''}</div>`; }).join('')}</div>
+  <div class="flex items-center gap-0 mb-6">${steps.map((k,i)=>{ const s=OA_STATUS[k]; const done=i<cur, on=i===cur; return `<div class="flex-1 flex items-center"><div class="flex flex-col items-center text-center min-w-[80px]"><span class="w-9 h-9 rounded-full flex items-center justify-center text-sm ${on?'bg-[#0B6FE1] text-white step-cur':done?'bg-blue-100 text-[#0B6FE1]':'bg-slate-100 text-slate-400'}"><i class="fas ${done?'fa-check':s.icon}"></i></span><span class="text-[11px] mt-1 ${on?'font-bold text-[#0B6FE1]':'text-slate-500'}">${s.label}</span></div>${i<steps.length-1?`<div class="flex-1 h-0.5 ${i<cur?'bg-blue-300':'bg-slate-200'} -mt-4"></div>`:''}</div>`; }).join('')}</div>
   <div class="grid md:grid-cols-4 gap-3 mb-5">
     ${stat('Tarama kaydı', runs.length, 'fa-list-check', 'bg-blue-100 text-blue-700', "oaTab('gunluk')")}
-    ${stat('İncelenen belge', hits.length, 'fa-file-lines', 'bg-violet-100 text-violet-700', "oaTab('belgeler')")}
+    ${stat('İncelenen belge', hits.length, 'fa-file-lines', 'bg-sky-100 text-sky-700', "oaTab('belgeler')")}
     ${stat(oaKind(f)==='marka'?'Yüksek benzerlik':'X kategorisi', hits.filter(h=>h.category===cats[0]).length, 'fa-triangle-exclamation', 'bg-red-100 text-red-700', "oaTab('belgeler')")}
     ${stat('Otomatik tarama', oaList(a.scans).length, 'fa-robot', 'bg-slate-100 text-slate-600', "oaTab('otomatik')")}
   </div>
   <div class="grid lg:grid-cols-2 gap-5">
     ${oaCard('Kalite kontrol listesi','fa-clipboard-check', `<div class="space-y-1.5">${ck.map(([t,ok])=>`<div class="flex items-start gap-2 text-sm"><i class="fas ${ok?'fa-circle-check text-emerald-500':'fa-circle text-slate-200'} mt-0.5"></i><span class="${ok?'text-slate-700':'text-slate-500'}">${esc(t)}</span></div>`).join('')}</div>`)}
     <div>
-      ${oaCard('Sonuç','fa-scale-balanced', ev.overall ? `<span class="chip ${oaOverallCls(ev.overall)} !whitespace-normal !rounded-md !text-left mb-2">${esc(oaOverallOpts(f)[ev.overall]||'')}</span><div class="flex flex-wrap gap-1.5 mt-2">${oaCriteria(f).map(([k,l])=>{ const v=(ev.c||{})[k]||{}; const V=OA_VERDICT[v.v]; return `<span class="chip ${V?V.cls:'bg-slate-100 text-slate-500'}">${esc(l)}: ${V?V.label:'—'}</span>`; }).join('')}</div>` : `<p class="text-sm text-slate-400">Değerlendirme henüz yapılmadı.</p><button onclick="oaTab('degerlendirme')" class="text-xs text-violet-700 hover:underline mt-1">Değerlendirmeye git →</button>`)}
+      ${oaCard('Sonuç','fa-scale-balanced', ev.overall ? `<span class="chip ${oaOverallCls(ev.overall)} !whitespace-normal !rounded-md !text-left mb-2">${esc(oaOverallOpts(f)[ev.overall]||'')}</span><div class="flex flex-wrap gap-1.5 mt-2">${oaCriteria(f).map(([k,l])=>{ const v=(ev.c||{})[k]||{}; const V=OA_VERDICT[v.v]; return `<span class="chip ${V?V.cls:'bg-slate-100 text-slate-500'}">${esc(l)}: ${V?V.label:'—'}</span>`; }).join('')}</div>` : `<p class="text-sm text-slate-400">Değerlendirme henüz yapılmadı.</p><button onclick="oaTab('degerlendirme')" class="text-xs text-[#0B6FE1] font-semibold hover:underline mt-1">Değerlendirmeye git →</button>`)}
       ${oaCard('Bilgi','fa-circle-info', `<div class="grid grid-cols-2 gap-3">${kv('Başlatan', esc(a.startedByName||'')+(a.startedAt?'<div class="text-[11px] text-slate-400">'+fmtTs(a.startedAt)+'</div>':''))}${kv('Son güncelleme', esc(a.updatedByName||'')+(a.updatedAt?'<div class="text-[11px] text-slate-400">'+fmtTs(a.updatedAt)+'</div>':''))}${kv('Dosya aşaması', esc(stageOf(f).label))}${kv('Son otomatik tarama', last?fmtTs(last.at)+' · '+oaArr(last.documents).length+' belge':'')}</div>`)}
     </div>
   </div>
@@ -514,7 +514,7 @@ OA_PANES.strateji = () => {
   ].filter(Boolean) : [];
   return `
   <div class="flex items-start justify-between gap-4 mb-4"><p class="text-sm text-slate-500 max-w-2xl">${k==='marka'?'Marka adı dosya başlığından alınır. Benzer yazımları ve Nice sınıflarını girin.':'Dosyadaki terimlerden her arama motorunun kendi sözdizimine uygun sorgular üretilir. Türkçe ve özellikle İngilizce eş anlamlı terimleri virgülle girin.'}</p>
-    <button onclick="oaReseed()" class="btn btn-s text-xs flex-shrink-0"><i class="fas fa-wand-magic-sparkles text-violet-600"></i> Buluş Bildirim Formundan doldur</button></div>
+    <button onclick="oaReseed()" class="btn btn-s text-xs flex-shrink-0"><i class="fas fa-wand-magic-sparkles text-[#0B6FE1]"></i> Buluş Bildirim Formundan doldur</button></div>
   ${OA_FIELDS[k].map(([g,fs])=>oaCard(g, g==='Arama terimleri'?'fa-key':(g==='Kişiler'?'fa-users':'fa-microchip'), `<div class="grid md:grid-cols-2 gap-4">${fs.map(x=>`<div class="${(x[3]||1)>2||x[0]==='en'?'md:col-span-2':''}">${fld(x)}</div>`).join('')}</div>`,
      g==='Arama terimleri'&&k==='patent'?`<span class="text-[11px]"><a href="https://ipcpub.wipo.int/" target="_blank" rel="noopener" class="text-blue-600 hover:underline">IPC sınıf bul ↗</a> · <a href="https://worldwide.espacenet.com/patent/cpc-browser" target="_blank" rel="noopener" class="text-blue-600 hover:underline">CPC tarayıcı ↗</a></span>`:(g==='Arama terimleri'&&k==='tasarim'?`<a href="https://www.wipo.int/classifications/locarno/en/" target="_blank" rel="noopener" class="text-[11px] text-blue-600 hover:underline">Locarno sınıflandırması ↗</a>`:(k==='marka'?`<a href="https://www.wipo.int/classifications/nice/nclpub/en/fr/" target="_blank" rel="noopener" class="text-[11px] text-blue-600 hover:underline">Nice sınıflandırması ↗</a>`:'')))).join('')}
   ${inv.length?oaCard('Buluşçunun formda bildirdikleri','fa-user-pen', `<div class="space-y-3">${inv.map(([l,t])=>`<div><div class="text-[11px] font-semibold text-slate-500 uppercase">${esc(l)}</div><div class="text-sm text-slate-700 whitespace-pre-line">${esc(t)}</div></div>`).join('')}</div>`):''}
@@ -567,7 +567,7 @@ OA_PANES.gunluk = () => {
       <div><label class="lbl">Sonuç sayısı</label><input type="number" min="0" class="inp" value="${esc(R.count??'')}" oninput="OA.runDraft.count=this.value" placeholder="0"></div>
       <div class="md:col-span-4"><label class="lbl">Bulgu / sonuç ve tarama notu</label><textarea id="oa-run-outcome" rows="2" class="inp" oninput="OA.runDraft.outcome=this.value" placeholder="İlgili sonuç yoksa “İlgili belge bulunmadı” yazın. Sonuçsuz sorgular da kaydedilmelidir.">${esc(R.outcome||'')}</textarea></div>
     </div>
-    <div class="flex flex-wrap items-center gap-2 mt-3"><button onclick="oaAddRun()" class="btn btn-p !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-floppy-disk"></i> Taramayı kaydet</button><button onclick="OA.runDraft.outcome='İlgili belge bulunmadı.';OA.runDraft.count=OA.runDraft.count||'0';oaAddRun()" class="btn btn-s"><i class="fas fa-ban"></i> Sonuçsuz olarak kaydet</button></div>`)}
+    <div class="flex flex-wrap items-center gap-2 mt-3"><button onclick="oaAddRun()" class="btn btn-p !bg-[#0B6FE1] hover:!bg-[#0856B3]"><i class="fas fa-floppy-disk"></i> Taramayı kaydet</button><button onclick="OA.runDraft.outcome='İlgili belge bulunmadı.';OA.runDraft.count=OA.runDraft.count||'0';oaAddRun()" class="btn btn-s"><i class="fas fa-ban"></i> Sonuçsuz olarak kaydet</button></div>`)}
   ${oaCard('Tarama günlüğü <span class="text-xs font-normal text-slate-400">('+runs.length+')</span>','fa-list-check', runs.length?`<div class="overflow-x-auto"><table class="tbl w-full"><thead><tr><th>Tarih</th><th>Kaynak</th><th>Sorgu</th><th class="text-right">Sonuç</th><th>Not</th><th></th></tr></thead><tbody>${runs.map(r=>`<tr><td class="whitespace-nowrap text-xs">${fmtTs(r.at)}<div class="text-[11px] text-slate-400">${esc(r.byName||'')}</div></td><td class="text-xs font-semibold">${esc(r.source)}</td><td><code class="text-[11px] font-mono break-all">${esc(r.query)}</code></td><td class="text-right text-xs">${r.count===''||r.count==null?'—':esc(r.count)}</td><td class="text-xs text-slate-600 whitespace-pre-line">${esc(r.outcome||'')}</td><td class="whitespace-nowrap"><button onclick="oaRerun('${r.id}')" class="text-slate-400 hover:text-blue-600 text-xs" title="Bu sorguyu forma kopyala"><i class="fas fa-rotate"></i></button> <button onclick="oaDelRun('${r.id}')" class="text-slate-300 hover:text-red-500 text-xs ml-1" title="Sil"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`:'<p class="text-sm text-slate-400">Henüz tarama kaydı yok. “Arama motorları” sekmesindeki sorguları “Günlüğe aktar” ile buraya alabilirsiniz.</p>')}`;
 };
 async function oaAddRun(){
@@ -605,7 +605,7 @@ OA_PANES.otomatik = () => {
     <div class="flex flex-wrap gap-1.5 mb-3">${terms.length?terms.map(t=>`<span class="chip bg-slate-100 text-slate-700 !font-medium">${esc(t)}</span>`).join(''):'<span class="text-xs text-red-600">Arama stratejisine en az bir teknik anahtar kelime girin.</span>'}</div>
     ${terms.length>24?'<p class="text-xs text-red-600 mb-2">Otomatik tarama için en fazla 24 farklı ifade kullanılabilir. Terim sayısını azaltın.</p>':''}
     <label class="flex items-start gap-2 text-xs text-slate-600 mb-3"><input type="checkbox" ${OA.scanConfirm?'checked':''} onchange="OA.scanConfirm=this.checked" class="mt-0.5"> Bu ifadelerin buluşun ayırt edici ve henüz açıklanmamış ayrıntılarını içermediğini, genel teknik terimler olduğunu kontrol ettim.</label>
-    <button onclick="oaRunScan()" ${(!ready||!terms.length||terms.length>24||OA.scanBusy)?'disabled':''} class="btn btn-p !bg-violet-600 hover:!bg-violet-700">${OA.scanBusy?'<i class="fas fa-spinner fa-spin"></i> Taranıyor… (en fazla 45 sn)':'<i class="fas fa-play"></i> Taramayı başlat'}</button>`)}
+    <button onclick="oaRunScan()" ${(!ready||!terms.length||terms.length>24||OA.scanBusy)?'disabled':''} class="btn btn-p !bg-[#0B6FE1] hover:!bg-[#0856B3]">${OA.scanBusy?'<i class="fas fa-spinner fa-spin"></i> Taranıyor… (en fazla 45 sn)':'<i class="fas fa-play"></i> Taramayı başlat'}</button>`)}
   ${scans.length?scans.map((s,idx)=>{ const docs=oaArr(s.documents); return `<details class="card mb-3" ${idx===0?'open':''}><summary class="px-5 py-3 cursor-pointer flex items-center gap-2 text-sm"><b>${fmtTs(s.at)}</b><span class="text-slate-400">· ${esc(s.byName||'')} · ${docs.length} belge</span>${s.demo?'<span class="chip bg-amber-100 text-amber-800 ml-1">Demo</span>':''}<button onclick="event.preventDefault();oaDelScan('${s.id}')" class="ml-auto text-slate-300 hover:text-red-500 text-xs" title="Tarama sonucunu sil"><i class="fas fa-trash"></i></button></summary>
     <div class="px-5 pb-4">
       <div class="flex flex-wrap gap-1.5 mb-3">${oaArr(s.sources).map(x=>{ const ok=/^Tarandı/.test(x.status), part=/^Kısmi/.test(x.status); return `<span class="chip ${ok?'bg-emerald-50 text-emerald-700':part?'bg-amber-50 text-amber-800':'bg-slate-100 text-slate-500'}" title="${esc(x.status)}"><b>${esc(x.source)}</b>&nbsp;${esc(x.status)}${x.count?' · '+x.count+' aday':''}</span>`; }).join('')}</div>
@@ -613,7 +613,7 @@ OA_PANES.otomatik = () => {
         <div class="flex items-start gap-3"><div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-1.5 mb-0.5"><span class="font-mono text-xs text-slate-500">${esc(d.number)}</span>${d.utility?'<span class="chip bg-cyan-50 text-cyan-700">Faydalı model adayı</span>':''}<span class="chip bg-slate-100 text-slate-500">puan ${esc(d.score||0)}</span></div>
           <div class="font-semibold text-sm leading-snug">${oaLink(d.url, esc(d.title))}</div>
           <div class="text-[11px] text-slate-500 mt-0.5">${esc(d.date||'')}${oaArr(d.applicants).length?' · '+esc(oaArr(d.applicants).slice(0,3).join(', ')):''}${oaArr(d.inventors).length?' · buluşçu: '+esc(oaArr(d.inventors).slice(0,3).join(', ')):''}</div>
-          <div class="flex flex-wrap gap-1 mt-1.5">${oaArr(d.matches).map(m=>`<span class="chip bg-violet-50 text-violet-700 !font-medium">${esc(m)}</span>`).join('')}</div>
+          <div class="flex flex-wrap gap-1 mt-1.5">${oaArr(d.matches).map(m=>`<span class="chip bg-blue-50 text-[#0B6FE1] !font-medium">${esc(m)}</span>`).join('')}</div>
           ${d.abstract?`<details class="mt-1.5"><summary class="text-xs text-blue-600 cursor-pointer">Özet</summary><p class="text-xs text-slate-600 mt-1 leading-relaxed">${esc(d.abstract)}</p></details>`:''}</div>
           <div class="flex-shrink-0 text-right">${isSaved?'<span class="chip bg-emerald-50 text-emerald-700"><i class="fas fa-check"></i>İncelenenlerde</span>':`<div class="text-[10px] text-slate-400 mb-1">İncelenenlere ekle</div><div class="flex gap-1 justify-end">${['X','Y','A'].map(c=>`<button onclick="oaHitFromScan('${s.id}',${j},'${c}')" class="w-7 h-7 rounded-lg text-xs font-bold ${OA_CATS[c].cls}" title="${esc(OA_CATS[c].long)}">${c}</button>`).join('')}<button onclick="oaHitFromScan('${s.id}',${j},'')" class="w-7 h-7 rounded-lg text-xs bg-white ring-1 ring-slate-200 text-slate-500" title="Kategorisiz ekle, sonra düzenle"><i class="fas fa-pen"></i></button></div>`}</div></div></div>`; }).join('') : '<p class="text-sm text-slate-400">Bu taramada raporlanabilir eşleşme dönmedi.</p>'}
     </div></details>`; }).join('') : ''}`;
@@ -678,7 +678,7 @@ OA_PANES.belgeler = () => {
   return `
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <p class="text-xs text-slate-500 max-w-2xl">${oaKind(f)==='marka'?'Benzer markaları benzerlik derecesiyle kaydedin.':'Kategori: <b>X</b> tek başına yeniliği/buluş basamağını etkileyebilir · <b>Y</b> başka belgeyle birlikte buluş basamağını etkileyebilir · <b>A</b> genel teknik durum. Karşılaştırma notuna ilgili istem/paragraf numaralarını yazın.'}</p>
-    <button onclick="oaHitForm()" class="btn btn-p !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-plus"></i> Belge ekle</button></div>
+    <button onclick="oaHitForm()" class="btn btn-p !bg-[#0B6FE1] hover:!bg-[#0856B3]"><i class="fas fa-plus"></i> Belge ekle</button></div>
   ${hits.length?`<div class="space-y-3">${hits.map(h=>`<div class="card p-4"><div class="flex items-start gap-3">
       <div class="flex flex-col items-center gap-1 pt-0.5">${oaCatChip(f,h.category)}<select class="text-[10px] border border-slate-200 rounded px-0.5" onchange="oaSetCat('${h.id}', this.value)" title="Kategori değiştir"><option value="">–</option>${Object.entries(cats).map(([k,c])=>`<option value="${k}" ${h.category===k?'selected':''}>${esc(c.label)}</option>`).join('')}</select></div>
       <div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs text-slate-500">${esc(h.number)}</span><span class="text-[11px] text-slate-400">${esc(h.source||'')}</span></div>
@@ -687,7 +687,7 @@ OA_PANES.belgeler = () => {
         ${h.notes?`<div class="text-xs text-slate-700 mt-2 bg-slate-50 rounded-lg px-3 py-2 whitespace-pre-line">${esc(h.notes)}</div>`:''}
         <div class="text-[10px] text-slate-400 mt-1.5">${esc(h.byName||'')} · ${fmtTs(h.at)}</div></div>
       <div class="flex flex-col gap-1"><button onclick="oaHitForm('${h.id}')" class="text-slate-400 hover:text-blue-600 text-sm" title="Düzenle"><i class="fas fa-pen"></i></button><button onclick="oaDelHit('${h.id}')" class="text-slate-300 hover:text-red-500 text-sm" title="Sil"><i class="fas fa-trash"></i></button></div>
-    </div></div>`).join('')}</div>` : emptyState('fa-file-lines','Henüz belge kaydı yok','Arama motorlarında veya otomatik taramada bulduğunuz en yakın belgeleri buraya kaydedin.', `<button onclick="oaHitForm()" class="btn btn-p !bg-violet-600"><i class="fas fa-plus"></i> Belge ekle</button>`)}`;
+    </div></div>`).join('')}</div>` : emptyState('fa-file-lines','Henüz belge kaydı yok','Arama motorlarında veya otomatik taramada bulduğunuz en yakın belgeleri buraya kaydedin.', `<button onclick="oaHitForm()" class="btn btn-p"><i class="fas fa-plus"></i> Belge ekle</button>`)}`;
 };
 function oaHitForm(hitId, prefill){
   const f=S.files[OA.fid], a=oaRec(OA.fid), h = hitId ? {...(a.hits||{})[hitId]} : {...(prefill||{}), source:(prefill&&prefill.source)||oaSources(f)[0]};
@@ -698,7 +698,7 @@ function oaHitForm(hitId, prefill){
         <div><label class="lbl">Kategori</label><select id="oh-category" class="inp"><option value="">Değerlendirilmedi</option>${Object.entries(cats).map(([k,c])=>`<option value="${k}" ${h.category===k?'selected':''}>${esc(c.label)} · ${esc(c.long)}</option>`).join('')}</select></div></div>
       <div class="grid grid-cols-2 gap-3">${OA_HIT_FIELDS.map(([k,l,req])=>`<div class="${k==='title'||k==='url'?'col-span-2':''}"><label class="lbl">${esc(l)}${req?' *':''}</label><input id="oh-${k}" class="inp ${k==='number'?'font-mono':''}" maxlength="300" value="${esc(h[k]||'')}" ${k==='number'?`onblur="if(!$('oh-url').value) $('oh-url').value=oaAutoUrl(this.value)"`:''}></div>`).join('')}</div>
       <div><label class="lbl">Benzer özellikler, farklar ve ilgili istem / paragraf numaraları</label><textarea id="oh-notes" rows="4" class="inp" maxlength="4000">${esc(h.notes||'')}</textarea></div>
-      <div class="flex justify-end gap-2 pt-1"><button onclick="closeModal()" class="btn btn-s">Vazgeç</button><button onclick="oaSubmitHit(${hitId?`'${hitId}'`:'null'})" class="btn btn-p !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-floppy-disk"></i> Kaydet</button></div>
+      <div class="flex justify-end gap-2 pt-1"><button onclick="closeModal()" class="btn btn-s">Vazgeç</button><button onclick="oaSubmitHit(${hitId?`'${hitId}'`:'null'})" class="btn btn-p !bg-[#0B6FE1] hover:!bg-[#0856B3]"><i class="fas fa-floppy-disk"></i> Kaydet</button></div>
     </div>`, {mid:true});
 }
 async function oaSubmitHit(hitId){
@@ -726,14 +726,14 @@ OA_PANES.degerlendirme = () => {
   return `
   ${disc?`<div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 mb-5 text-sm text-blue-900"><div class="text-[11px] font-bold uppercase mb-1"><i class="fas fa-bullhorn mr-1"></i>Buluşçunun ifşa beyanı (form, soru 8)</div><div class="whitespace-pre-line">${esc(disc)}</div><div class="text-[11px] text-blue-700 mt-1.5">Buluşçunun kendi açıklaması başvuru tarihinden önceki 12 ay içindeyse SMK m.84 kapsamında yeniliği etkilemeyebilir; tarihleri kontrol edin.</div></div>`:''}
   ${oaCard('Ölçüt bazında değerlendirme','fa-list-ol', `<div class="space-y-4">${oaCriteria(f).map(([k,l])=>{ const v=(ev.c||{})[k]||{}; return `<div class="grid md:grid-cols-3 gap-3 items-start"><div><div class="font-semibold text-sm">${esc(l)}</div>${k==='inventive'?'<div class="text-[11px] text-slate-400">X/Y belgeleri birlikte değerlendirin</div>':''}${k==='novelty'&&f.type==='faydali'?'<div class="text-[11px] text-slate-400">Faydalı modelde buluş basamağı aranmaz</div>':''}</div>
-      <div class="flex flex-wrap gap-1.5">${Object.entries(OA_VERDICT).map(([vk,V])=>`<button onclick="oaSetVerdict('${k}','${vk}')" id="oa-v-${k}-${vk}" class="chip ${v.v===vk?V.cls+' ring-2 ring-offset-1 ring-violet-300':'bg-white text-slate-500 ring-1 ring-slate-200'} !py-1 cursor-pointer">${V.label}</button>`).join('')}</div>
+      <div class="flex flex-wrap gap-1.5">${Object.entries(OA_VERDICT).map(([vk,V])=>`<button onclick="oaSetVerdict('${k}','${vk}')" id="oa-v-${k}-${vk}" class="chip ${v.v===vk?V.cls+' ring-2 ring-offset-1 ring-blue-300':'bg-white text-slate-500 ring-1 ring-slate-200'} !py-1 cursor-pointer">${V.label}</button>`).join('')}</div>
       <textarea rows="2" class="inp text-sm" placeholder="Gerekçe (ilgili belge numaraları)" oninput="oaSet('eval.c.${k}.note', this.value)">${esc(v.note||'')}</textarea></div>`; }).join('')}</div>`)}
-  ${oaCard('Genel sonuç ve öneri','fa-flag-checkered', `<div class="space-y-1.5 mb-4">${Object.entries(opts).map(([k,l])=>`<label class="flex items-center gap-2 text-sm p-2 rounded-lg border ${ev.overall===k?'border-violet-300 bg-violet-50':'border-slate-100 hover:bg-slate-50'} cursor-pointer"><input type="radio" name="oa-overall" ${ev.overall===k?'checked':''} onchange="oaSet('eval.overall','${k}');oaRenderPane()"> ${esc(l)}</label>`).join('')}</div>
+  ${oaCard('Genel sonuç ve öneri','fa-flag-checkered', `<div class="space-y-1.5 mb-4">${Object.entries(opts).map(([k,l])=>`<label class="flex items-center gap-2 text-sm p-2 rounded-lg border ${ev.overall===k?'border-blue-300 bg-blue-50':'border-slate-100 hover:bg-slate-50'} cursor-pointer"><input type="radio" name="oa-overall" ${ev.overall===k?'checked':''} onchange="oaSet('eval.overall','${k}');oaRenderPane()"> ${esc(l)}</label>`).join('')}</div>
     <label class="lbl">Değerlendirme ve sonuç (rapora girer)</label><textarea rows="7" class="inp leading-relaxed" oninput="oaSet('eval.text', this.value)" placeholder="Bulunan en yakın belgeleri ve buluşla farklarını özetleyin. Hangi özelliklerin tekniğin bilinen durumunda bulunmadığını belirtin.">${esc(ev.text||'')}</textarea>
     <div class="mt-3"><label class="lbl">İstem / kapsam önerisi (isteğe bağlı)</label><textarea rows="3" class="inp" oninput="oaSet('eval.claims', this.value)" placeholder="Bağımsız istemde öne çıkarılması önerilen özellikler…">${esc(ev.claims||'')}</textarea></div>`)}
   ${oaSaveBar()}`;
 };
-function oaSetVerdict(k, v){ const cur=((OA.draft.eval.c||{})[k]||{}).v; oaSet('eval.c.'+k+'.v', cur===v?'':v); Object.keys(OA_VERDICT).forEach(vk=>{ const el=$('oa-v-'+k+'-'+vk); if (el) el.className = 'chip '+((OA.draft.eval.c[k].v===vk)?OA_VERDICT[vk].cls+' ring-2 ring-offset-1 ring-violet-300':'bg-white text-slate-500 ring-1 ring-slate-200')+' !py-1 cursor-pointer'; }); }
+function oaSetVerdict(k, v){ const cur=((OA.draft.eval.c||{})[k]||{}).v; oaSet('eval.c.'+k+'.v', cur===v?'':v); Object.keys(OA_VERDICT).forEach(vk=>{ const el=$('oa-v-'+k+'-'+vk); if (el) el.className = 'chip '+((OA.draft.eval.c[k].v===vk)?OA_VERDICT[vk].cls+' ring-2 ring-offset-1 ring-blue-300':'bg-white text-slate-500 ring-1 ring-slate-200')+' !py-1 cursor-pointer'; }); }
 
 // ---------- 8. RAPOR ----------
 OA_PANES.rapor = () => {
@@ -741,7 +741,7 @@ OA_PANES.rapor = () => {
   const miss = oaChecklist(f,a).filter(x=>!x[1]);
   return `
   <div class="flex flex-wrap items-center gap-2 mb-4">
-    <button onclick="oaPrint()" class="btn btn-p !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-print"></i> Yazdır / PDF</button>
+    <button onclick="oaPrint()" class="btn btn-p !bg-[#0B6FE1] hover:!bg-[#0856B3]"><i class="fas fa-print"></i> Yazdır / PDF</button>
     <button onclick="oaWord()" class="btn btn-s"><i class="fas fa-file-word text-blue-600"></i> Word indir</button>
     <button onclick="oaWord(true)" class="btn btn-s" title="Word raporu dosyanın belgelerine 'yalnız TTO' olarak eklenir"><i class="fas fa-paperclip"></i> Dosya belgelerine kaydet</button>
     ${a.status!=='rapor'&&a.status!=='kapali'?`<button onclick="oaSetStatus('rapor')" class="btn btn-s ml-auto"><i class="fas fa-file-circle-check text-emerald-600"></i> “Rapor hazır” olarak işaretle</button>`:''}
@@ -876,7 +876,7 @@ async function oaWord(attach){
 // ---------- 9. ETKİNLİK ----------
 OA_PANES.etkinlik = () => {
   const a=oaRec(OA.fid); const ev=oaList(a.events).sort((x,y)=>(y.at||0)-(x.at||0));
-  return oaCard('Etkinlik kaydı','fa-clock-rotate-left', ev.length?`<div class="relative pl-6"><div class="absolute left-2 top-1 bottom-1 w-px bg-slate-200"></div>${ev.map(e=>`<div class="relative mb-3"><span class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-violet-400 ring-4 ring-white"></span><div class="text-sm">${esc(e.action)}</div><div class="text-[11px] text-slate-400">${fmtTs(e.at)} · ${esc(e.byName||'')}</div></div>`).join('')}</div>`:'<p class="text-sm text-slate-400">Kayıt yok.</p>');
+  return oaCard('Etkinlik kaydı','fa-clock-rotate-left', ev.length?`<div class="relative pl-6"><div class="absolute left-2 top-1 bottom-1 w-px bg-slate-200"></div>${ev.map(e=>`<div class="relative mb-3"><span class="absolute -left-[21px] top-1 w-3 h-3 rounded-full bg-[#0B6FE1] ring-4 ring-white"></span><div class="text-sm">${esc(e.action)}</div><div class="text-[11px] text-slate-400">${fmtTs(e.at)} · ${esc(e.byName||'')}</div></div>`).join('')}</div>`:'<p class="text-sm text-slate-400">Kayıt yok.</p>');
 };
 
 // ============================================================
@@ -916,7 +916,7 @@ VIEWS.arastirma = {
     const st = $('oa-stats'); const setF = v => `S.oaF.st='${v}';VIEWS.arastirma.mount();VIEWS.arastirma.update()`;
     if (st) st.innerHTML = stat('Açık araştırma', open.length, 'fa-magnifying-glass', 'bg-blue-100 text-blue-700', setF('inceleme'))
       + stat('Hedef tarihi geçen', late.length, 'fa-clock', late.length?'bg-red-100 text-red-700':'bg-slate-100 text-slate-500', setF('gec'))
-      + stat('Bana atanan (açık)', open.filter(x=>x.a.assignee===S.user.ek).length, 'fa-user-check', 'bg-violet-100 text-violet-700', `S.oaF.resp='${S.user.ek}';S.oaF.st='';VIEWS.arastirma.mount();VIEWS.arastirma.update()`)
+      + stat('Bana atanan (açık)', open.filter(x=>x.a.assignee===S.user.ek).length, 'fa-user-check', 'bg-blue-100 text-[#0B6FE1]', `S.oaF.resp='${S.user.ek}';S.oaF.st='';VIEWS.arastirma.mount();VIEWS.arastirma.update()`)
       + stat('Rapor hazır', withA.filter(x=>x.a.status==='rapor').length, 'fa-file-circle-check', 'bg-emerald-100 text-emerald-700', setF('rapor'))
       + stat('Başlatılmamış', all.filter(x=>!x.a && ['basvuru','on_inceleme','eksik','kurul'].includes(x.f.stage)).length, 'fa-circle-plus', 'bg-slate-100 text-slate-600', setF('yok'));
     const rows = oaRows();
@@ -926,13 +926,13 @@ VIEWS.arastirma = {
         return `<tr class="row" onclick="${a?`oaOpen('${f.id}')`:`openDetail('${f.id}')`}">
         <td class="max-w-[280px]"><div class="font-semibold text-slate-800 leading-snug">${esc(f.title)}</div>${ttoNoHtml(f)}</td><td>${typeChip(f)}</td>
         <td class="text-xs text-slate-600">${esc(stageOf(f).label)}</td>
-        <td>${a?`${oaStatusChip(a.status)}<div class="h-1 bg-slate-100 rounded-full mt-1.5 w-24"><div class="h-full rounded-full ${pr>=100?'bg-emerald-500':'bg-violet-500'}" style="width:${pr}%"></div></div>`:'<span class="chip bg-violet-50 text-violet-700">Başlatılmadı</span>'}</td>
+        <td>${a?`${oaStatusChip(a.status)}<div class="h-1 bg-slate-100 rounded-full mt-1.5 w-24"><div class="h-full rounded-full ${pr>=100?'bg-emerald-500':'bg-[#0B6FE1]'}" style="width:${pr}%"></div></div>`:'<span class="chip bg-blue-50 text-[#0B6FE1]">Başlatılmadı</span>'}</td>
         <td class="text-xs text-slate-600">${a?esc(a.assigneeName||''):'<span class="text-slate-300">—</span>'}</td>
         <td class="text-xs">${a&&a.due?`<div>${fmtD(a.due)}</div>${['acik','inceleme'].includes(a.status)?dueChip(a.due):''}`:'<span class="text-slate-300">—</span>'}</td>
         <td class="text-center text-xs">${a?oaList(a.runs).length:''}</td>
         <td class="text-xs">${a?(hits.length?cats.map(c=>{ const n=hits.filter(h=>h.category===c).length; return n?`${oaCatChip(f,c)}<span class="mr-1.5"> ${n}</span>`:''; }).join('')+`<span class="text-slate-400">${hits.length} belge</span>`:'<span class="text-slate-300">—</span>'):''}</td>
         <td class="text-xs max-w-[180px]">${a&&a.eval&&a.eval.overall?`<span class="chip ${oaOverallCls(a.eval.overall)} !whitespace-normal !rounded-md !text-left">${esc(oaOverallOpts(f)[a.eval.overall]||'')}</span>`:''}</td>
-        <td onclick="event.stopPropagation()">${a?`<button onclick="oaOpen('${f.id}')" class="btn btn-s !py-1 text-xs">Aç</button>`:`<button onclick="oaStart('${f.id}')" class="btn btn-p !py-1 text-xs !bg-violet-600 hover:!bg-violet-700">Başlat</button>`}</td></tr>`; }).join('')}
+        <td onclick="event.stopPropagation()">${a?`<button onclick="oaOpen('${f.id}')" class="btn btn-s !py-1 text-xs">Aç</button>`:`<button onclick="oaStart('${f.id}')" class="btn btn-p !py-1 text-xs !bg-[#0B6FE1] hover:!bg-[#0856B3]">Başlat</button>`}</td></tr>`; }).join('')}
       </tbody></table></div></div>`;
   }
 };
@@ -949,7 +949,7 @@ function oaExportXlsx(){
 // ============================================================
 function oaSettingsCard(ro){
   const c = S.settings||{};
-  return `<div class="card p-5"><h3 class="font-bold mb-1"><i class="fas fa-magnifying-glass-chart mr-1 text-violet-600"></i>Ön araştırma</h3>
+  return `<div class="card p-5"><h3 class="font-bold mb-1"><i class="fas fa-magnifying-glass-chart mr-1 text-[#0B6FE1]"></i>Ön araştırma</h3>
     <p class="text-xs text-slate-500 mb-4">Otomatik patent taraması EPO Open Patent Services (OPS) üzerinden, kurumun kendi ara servisiyle yapılır. EPO anahtarları tarayıcıya hiç gelmez; servis yalnızca giriş yapmış aktif TTO personelinin isteğini kabul eder. Kurulum: <b>tarama-servisi/KURULUM.md</b>.</p>
     <div class="grid md:grid-cols-3 gap-3 items-end">
       <div class="md:col-span-2"><label class="lbl">Otomatik tarama servisi adresi</label><input id="st-scanurl" class="inp font-mono text-xs" placeholder="https://tto-tarama.ornek.workers.dev" value="${esc(c.scanUrl||'')}" ${ro?'disabled':''}></div>
@@ -1000,7 +1000,7 @@ function oaImportRender(){
   OA_IMP.cases.forEach(c => { if (c._target===undefined) c._target = oaImportGuess(c); });
   out.innerHTML = `<p class="text-xs text-slate-500 mb-2">${OA_IMP.cases.length} kayıt bulundu (dışa aktarım: ${esc(OA_IMP.exportedAt||'')}). Eşleşmeyen kayıtlar için hedef dosya seçin ya da “Aktarma” bırakın. Hedef dosyada ön araştırma zaten varsa tarama, belge ve otomatik tarama kayıtları eklenir; boş strateji alanları doldurulur.</p>
     <div class="overflow-x-auto"><table class="tbl w-full"><thead><tr><th>Arama Arşivi kaydı</th><th>İçerik</th><th>TTO Takip dosyası</th></tr></thead><tbody>${OA_IMP.cases.map((c,i)=>`<tr><td class="max-w-[280px]"><div class="font-semibold text-sm leading-snug">${esc(c.title)}</div><div class="text-[11px] text-slate-400">#${esc(c.id)} · ${esc(c.kind)} · ${esc(c.created||'').slice(0,10)}${c.ref?' · '+esc(c.ref):''}</div></td><td class="text-xs text-slate-500 whitespace-nowrap">${(c.runs||[]).length} tarama · ${(c.hits||[]).length} belge · ${(c.scans||[]).length} oto.</td><td><select class="inp !py-1.5 text-xs" onchange="OA_IMP.cases[${i}]._target=this.value"><option value="">— Aktarma —</option>${opts.replace(`value="${c._target}"`, `value="${c._target}" selected`)}</select></td></tr>`).join('')}</tbody></table></div>
-    <div class="flex justify-end gap-2 mt-4"><button onclick="closeModal()" class="btn btn-s">Kapat</button><button onclick="oaImportRun()" class="btn btn-p !bg-violet-600 hover:!bg-violet-700"><i class="fas fa-file-import"></i> Seçilenleri aktar</button></div>`;
+    <div class="flex justify-end gap-2 mt-4"><button onclick="closeModal()" class="btn btn-s">Kapat</button><button onclick="oaImportRun()" class="btn btn-p !bg-[#0B6FE1] hover:!bg-[#0856B3]"><i class="fas fa-file-import"></i> Seçilenleri aktar</button></div>`;
 }
 async function oaImportRun(){
   const sel = OA_IMP.cases.filter(c=>c._target); if (!sel.length) return toast('Aktarılacak kayıt seçilmedi.','error');

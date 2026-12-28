@@ -1,61 +1,936 @@
 <!DOCTYPE html>
 <!--
   ==========================================================================
-  KARABÜK ÜNİVERSİTESİ AÇILIŞ SAYFASI — GEÇİCİ YER TUTUCU
+  KARABÜK ÜNİVERSİTESİ — TEKNOLOJİ TRANSFER OFİSİ KURUMSAL AÇILIŞ SAYFASI
   --------------------------------------------------------------------------
-  Bu dosya, Karabük Üniversitesi'nin vereceği açılış sayfası gelene kadar
-  yerini tutar. Üniversitenin gönderdiği sayfayı bu dosyanın YERİNE koyun
-  (dosya adı giris.html kalsın). Sayfanın kullandığı görsel, CSS, JS
-  dosyalarını da bu klasöre (kurumlar/karabuk/) kopyalayın.
+  Karabük Üniversitesi resmi web portalı (karabuk.edu.tr) kurumsal kimlik,
+  renk paleti (#E10B0B, #0B6FE1, #0B2545, #2980B9) ve tipografisi ('Open Sans')
+  ile tam uyumlu TTO Fikri Mülkiyet Dosya Takip Sistemi karşılama sayfası.
 
-  Sayfadaki düğmelerin TTO Takip'e bağlanması için bağlantılar:
-    Buluşçu girişi (öğrenci, akademisyen, idari, harici) : ../../index.html?kurum=karabuk&giris=buluscu
-    Yeni hesap / Kayıt ol                                 : ../../index.html?kurum=karabuk&giris=kayit
-    TTO personeli girişi                                 : ../../index.html?kurum=karabuk&giris=personel
-  Ayrıntılar: BENIOKU.md
+  Uygulama bağlantıları (BENIOKU.md):
+    Buluşçu girişi : ../../index.html?kurum=karabuk&giris=buluscu
+    TTO personeli  : ../../index.html?kurum=karabuk&giris=personel
+    Yeni kayıt     : ../../index.html?kurum=karabuk&giris=kayit
+    Demo inceleme  : ../../index.html?kurum=karabuk&demo=1
   ==========================================================================
 -->
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Karabük Üniversitesi — Teknoloji Transfer Ofisi</title>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;color:#1e293b;background:#fff}
-  .left{flex:1.5;background:linear-gradient(160deg,#0b3d91 0%,#1565c0 45%,#0d8a6a 100%);position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:48px}
-  .left:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:44px 44px}
-  .left h2{position:relative;font-size:30px;font-weight:700;max-width:520px;line-height:1.25}
-  .left p{position:relative;margin-top:10px;opacity:.85;max-width:520px;font-size:15px}
-  .right{width:560px;max-width:100%;display:flex;flex-direction:column;justify-content:center;padding:48px 64px}
-  .head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
-  .mark{width:64px;height:64px;border-radius:16px;background:#1d4ed8;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px}
-  .head h1{font-size:19px;font-weight:600;line-height:1.3}
-  .hint{font-size:13px;color:#64748b;margin-bottom:12px}
-  a.btn{display:block;text-align:center;text-decoration:none;font-size:15px;padding:11px 14px;border-radius:6px;margin-bottom:14px;transition:filter .15s}
-  a.btn:hover{filter:brightness(.95)}
-  .b1{background:#06c8e0;color:#fff}
-  .b2{background:#6c5ce7;color:#fff}
-  .b3{border:1px solid #22c55e;color:#16a34a}
-  .note{margin-top:26px;font-size:11px;color:#94a3b8;border-top:1px dashed #e2e8f0;padding-top:12px;line-height:1.5}
-  @media (max-width:900px){body{flex-direction:column}.left{min-height:220px;padding:28px}.right{width:100%;padding:32px 24px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karabük Üniversitesi — Teknoloji Transfer Ofisi | Fikri Mülkiyet Takip Sistemi</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --kbu-red: #E10B0B;
+      --kbu-red-dark: #C30C0C;
+      --kbu-red-btn: #EC2B04;
+      --kbu-blue: #0B6FE1;
+      --kbu-blue-dark: #0856B3;
+      --kbu-cerulean: #2980B9;
+      --kbu-navy: #0B2239;
+      --kbu-navy-deep: #071728;
+      --kbu-text: #212529;
+      --kbu-muted: #555555;
+      --kbu-border: #E7E7E7;
+      --kbu-bg-soft: #F6F8FB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--kbu-text);
+      background: #FFFFFF;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; width: 100%; }
+
+    /* 1. KBÜ ÜST KIRMIZI ŞERİT (.top-nav) */
+    .top-nav {
+      background: var(--kbu-red);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .top-nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 33px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+    .top-links a {
+      color: #FFFFFF;
+      padding: 7px 8px;
+      text-transform: uppercase;
+      transition: background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .top-links a:hover { background: var(--kbu-red-dark); }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+    }
+    .top-socials { display: flex; align-items: center; gap: 9px; }
+    .top-socials a { color: rgba(255,255,255,0.92); transition: opacity 0.15s; font-size: 12px; }
+    .top-socials a:hover { opacity: 0.75; }
+    .lang-pill {
+      font-weight: 700;
+      font-size: 12px;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255,255,255,0.35);
+    }
+
+    /* 2. ANA KURUMSAL BEYAZ BAŞLIK (#main_nav) */
+    .main-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--kbu-border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      gap: 20px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-logo {
+      height: 58px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-divider {
+      width: 2px;
+      height: 42px;
+      background: var(--kbu-red);
+      flex-shrink: 0;
+    }
+    .brand-titles .uni-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--kbu-red);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+    .brand-titles h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--kbu-navy);
+      line-height: 1.2;
+    }
+    .brand-titles .sub-label {
+      font-size: 12px;
+      color: var(--kbu-muted);
+      font-weight: 500;
+    }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .main-nav a {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333333;
+      padding: 10px 14px;
+      border-radius: 3px;
+      transition: all 0.15s ease;
+    }
+    .main-nav a:hover, .main-nav a.active {
+      background: var(--kbu-blue);
+      color: #FFFFFF;
+    }
+
+    /* 3. HERO VE GİRİŞ KAPISI BÖLÜMÜ */
+    .hero-band {
+      background-color: #07192E;
+      background-image:
+        linear-gradient(105deg, rgba(7, 23, 40, 0.91) 0%, rgba(11, 42, 86, 0.80) 50%, rgba(11, 94, 202, 0.64) 100%),
+        url('../../resim/dce.webp');
+      background-size: cover;
+      background-position: center 32%;
+      background-repeat: no-repeat;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      padding: 56px 0 64px;
+      border-bottom: 4px solid var(--kbu-red);
+    }
+    .hero-band::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+    }
+    .hero-band::after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(225,11,11,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border-left: 4px solid var(--kbu-red);
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+    .hero-copy h2 {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+    .hero-copy h2 span {
+      color: #7CC0FF;
+    }
+    .hero-copy p.lead {
+      font-size: 15px;
+      color: rgba(255,255,255,0.88);
+      max-width: 610px;
+      margin-bottom: 24px;
+      line-height: 1.65;
+    }
+    .hero-badges {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 600px;
+      margin-bottom: 24px;
+    }
+    .hero-badge {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-left: 3px solid #3390FF;
+      padding: 11px 14px;
+      border-radius: 3px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .hero-badge i {
+      color: #7CC0FF;
+      font-size: 16px;
+      margin-top: 2px;
+    }
+    .hero-badge strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .hero-badge span {
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.78);
+    }
+    .evrak-alert {
+      background: rgba(225, 11, 11, 0.16);
+      border: 1px solid rgba(255, 120, 120, 0.42);
+      border-left: 5px solid var(--kbu-red);
+      padding: 12px 16px;
+      max-width: 600px;
+      font-size: 12.5px;
+      color: #FFF5F5;
+      line-height: 1.5;
+    }
+    .evrak-alert strong { color: #FFFFFF; }
+
+    /* SAĞ GİRİŞ KARTI (.tab-orta .box stili) */
+    .gateway-box {
+      background: #FFFFFF;
+      color: var(--kbu-text);
+      border-top: 4px solid var(--kbu-blue);
+      box-shadow: 0px 14px 30px rgba(0, 0, 0, 0.34);
+      border-radius: 4px;
+      padding: 30px 28px 24px;
+    }
+    .gateway-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--kbu-border);
+    }
+    .gateway-head img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+    .gateway-head h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--kbu-navy);
+      line-height: 1.25;
+    }
+    .gateway-head p {
+      font-size: 12px;
+      color: var(--kbu-muted);
+      margin-top: 2px;
+    }
+    .portal-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      transition: all 0.16s ease;
+      text-align: left;
+      border: 1px solid transparent;
+    }
+    .portal-btn .p-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .portal-btn .p-body { flex: 1; min-width: 0; }
+    .portal-btn .p-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .portal-btn .p-sub {
+      display: block;
+      font-size: 11.5px;
+      margin-top: 2px;
+      opacity: 0.88;
+    }
+    .portal-btn .p-arrow {
+      font-size: 13px;
+      opacity: 0.75;
+      transition: transform 0.16s ease;
+    }
+    .portal-btn:hover .p-arrow { transform: translateX(3px); opacity: 1; }
+
+    /* KBÜ Kurumsal Mavi - Buluşçu Girişi */
+    .btn-buluscu {
+      background: var(--kbu-blue);
+      color: #FFFFFF;
+    }
+    .btn-buluscu:hover {
+      background: var(--kbu-blue-dark);
+      box-shadow: 0 6px 14px rgba(11, 111, 225, 0.28);
+    }
+    .btn-buluscu .p-icon { background: rgba(255,255,255,0.18); color: #FFFFFF; }
+
+    /* KBÜ Kurumsal Lacivert - TTO Personeli */
+    .btn-personel {
+      background: var(--kbu-navy);
+      color: #FFFFFF;
+    }
+    .btn-personel:hover {
+      background: #123354;
+      box-shadow: 0 6px 14px rgba(11, 34, 57, 0.25);
+    }
+    .btn-personel .p-icon { background: rgba(255,255,255,0.14); color: #7CC0FF; }
+
+    /* KBÜ Kurumsal Kırmızı Çerçeve - Yeni Hesap Oluştur */
+    .btn-kayit {
+      background: #FFF8F8;
+      color: #991B1B;
+      border-color: #F5B7B7;
+    }
+    .btn-kayit:hover {
+      background: var(--kbu-red);
+      border-color: var(--kbu-red);
+      color: #FFFFFF;
+    }
+    .btn-kayit .p-icon { background: #FEE2E2; color: var(--kbu-red); }
+    .btn-kayit:hover .p-icon { background: rgba(255,255,255,0.2); color: #FFFFFF; }
+
+    .gateway-footer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #DCE3EC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--kbu-cerulean);
+      padding: 6px 10px;
+      background: #F0F7FF;
+      border: 1px solid #CCE3FA;
+      border-radius: 3px;
+      transition: all 0.15s;
+    }
+    .demo-link:hover {
+      background: var(--kbu-blue);
+      border-color: var(--kbu-blue);
+      color: #FFFFFF;
+    }
+    .portal-switch {
+      font-size: 11.5px;
+      color: #777777;
+    }
+    .portal-switch:hover { color: var(--kbu-blue); text-decoration: underline; }
+
+    /* 4. SÜREÇ VE MODÜL KARTLARI (.haber-box & kategori-list stili) */
+    .section-band {
+      padding: 52px 0;
+    }
+    .section-band.soft {
+      background: var(--kbu-bg-soft);
+      border-top: 1px solid var(--kbu-border);
+      border-bottom: 1px solid var(--kbu-border);
+    }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(51,51,51,0.18);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .sec-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--kbu-navy);
+      position: relative;
+      padding-left: 14px;
+      border-left: 6px solid var(--kbu-blue);
+      line-height: 1.25;
+    }
+    .sec-head h2.red-accent {
+      border-left-color: var(--kbu-red);
+    }
+    .sec-head span {
+      font-size: 13px;
+      color: var(--kbu-muted);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .kbu-card {
+      background: #FFFFFF;
+      border: 1px solid var(--kbu-border);
+      border-top: 3px solid var(--kbu-blue);
+      padding: 22px 20px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+    .kbu-card.red-top { border-top-color: var(--kbu-red); }
+    .kbu-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.10);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--kbu-cerulean);
+      color: #FFFFFF;
+      margin-bottom: 12px;
+    }
+    .kbu-card.red-top .step-num { background: var(--kbu-red); }
+    .kbu-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #222222;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+    .kbu-card p {
+      font-size: 13px;
+      color: var(--kbu-muted);
+      line-height: 1.55;
+    }
+
+    /* FİKRİ MÜLKİYET TÜRLERİ ŞERİDİ */
+    .ip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .ip-tile {
+      background: #FFFFFF;
+      border: 1px solid #E0E0E0;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.2s ease;
+    }
+    .ip-tile:hover {
+      border-color: var(--kbu-blue);
+      box-shadow: 0 6px 15px rgba(11, 111, 225, 0.10);
+    }
+    .ip-icon {
+      width: 46px;
+      height: 46px;
+      background: #EBF4FF;
+      color: var(--kbu-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .ip-tile h4 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--kbu-navy);
+      margin-bottom: 4px;
+    }
+    .ip-tile p {
+      font-size: 12.5px;
+      color: var(--kbu-muted);
+      margin-bottom: 6px;
+    }
+    .ip-meta {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--kbu-cerulean);
+      background: #F2F8FD;
+      padding: 2px 8px;
+      border: 1px solid #D5E8F9;
+    }
+
+    /* 5. KURUMSAL ALT BİLGİ (.footer - karabuk.edu.tr kampüs foto stili) */
+    .kbu-footer {
+      margin-top: auto;
+      background-color: var(--kbu-navy-deep);
+      background-image:
+        linear-gradient(180deg, rgba(7, 23, 40, 0.93) 0%, rgba(5, 16, 29, 0.96) 100%),
+        url('../../resim/dce.webp');
+      background-size: cover;
+      background-position: center 45%;
+      color: #DDDDDD;
+      border-top: 4px solid var(--kbu-red);
+      padding: 48px 0 26px;
+      font-size: 13px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
+      gap: 28px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .kbu-footer h5 {
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding-bottom: 9px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .footer-list {
+      list-style: none;
+      space-y: 7px;
+    }
+    .footer-list li { margin-bottom: 7px; }
+    .footer-list a {
+      color: #CCCCCC;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s;
+    }
+    .footer-list a:hover { color: #FFFFFF; }
+    .footer-list a i { font-size: 10px; color: var(--kbu-blue); }
+    .contact-block p {
+      margin-bottom: 8px;
+      color: #CCCCCC;
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .contact-block p i { color: var(--kbu-red); margin-top: 4px; width: 14px; }
+    .qr-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
+    .qr-wrap img {
+      width: 68px;
+      height: 68px;
+      background: #FFFFFF;
+      padding: 3px;
+      border-radius: 3px;
+    }
+    .qr-wrap span {
+      font-size: 11px;
+      color: #BBBBBB;
+      font-style: italic;
+      line-height: 1.4;
+    }
+    .footer-bottom {
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #99AAB5;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .steps-grid, .ip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-nav { display: none; }
+    }
+    @media (max-width: 640px) {
+      .top-links a:nth-child(n+6) { display: none; }
+      .hero-copy h2 { font-size: 25px; }
+      .hero-badges, .steps-grid, .ip-grid, .footer-grid { grid-template-columns: 1fr; }
+      .brand-titles h1 { font-size: 15px; }
+      .gateway-box { padding: 22px 18px; }
+    }
+  </style>
 </head>
 <body>
-  <div class="left">
-    <h2>Teknoloji Transfer Ofisi<br>Fikri Mülkiyet Dosya Takibi</h2>
-    <p>Buluş, faydalı model, endüstriyel tasarım ve marka başvurularınızı başvurudan tescile kadar takip edin.</p>
-  </div>
-  <div class="right">
-    <div class="head">
-      <div class="mark">KBÜ</div>
-      <h1>Karabük Üniversitesi<br>Teknoloji Transfer Ofisi</h1>
+
+  <!-- 1. KBÜ ÜST KIRMIZI KURUMSAL ŞERİT -->
+  <div class="top-nav">
+    <div class="container top-nav-inner">
+      <div class="top-links">
+        <a href="https://www.karabuk.edu.tr/" target="_blank" rel="noopener" title="Karabük Üniversitesi Ana Sayfa"><i class="fas fa-house"></i> KBÜ ANA SAYFA</a>
+        <a href="https://ebys.karabuk.edu.tr/" target="_blank" rel="noopener">EBYS</a>
+        <a href="https://obs.karabuk.edu.tr/" target="_blank" rel="noopener">OBS</a>
+        <a href="https://unis.karabuk.edu.tr/" target="_blank" rel="noopener">UNIS</a>
+        <a href="https://kutuphane.karabuk.edu.tr/" target="_blank" rel="noopener">KÜTÜPHANE</a>
+        <a href="https://eposta.karabuk.edu.tr/" target="_blank" rel="noopener">E-POSTA</a>
+        <a href="https://tto.karabuk.edu.tr/" target="_blank" rel="noopener">TTO WEB</a>
+        <a href="#iletisim">İLETİŞİM</a>
+      </div>
+      <div class="top-right">
+        <span><i class="fas fa-phone-volume"></i> 444 0 478</span>
+        <div class="top-socials">
+          <a href="https://x.com/karabukuniv" target="_blank" rel="noopener" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+          <a href="https://www.instagram.com/karabukuniv/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="https://www.youtube.com/karabukuniversitesi" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="https://www.linkedin.com/school/karabuk-university/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+        <span class="lang-pill">TR</span>
+      </div>
     </div>
-    <p class="hint">Lütfen seçim yapınız</p>
-    <a class="btn b1" href="../../index.html?kurum=karabuk&amp;giris=buluscu">Buluşçu Girişi (Öğrenci · Akademisyen · İdari · Harici)</a>
-    <a class="btn b2" href="../../index.html?kurum=karabuk&amp;giris=personel">TTO Personel Girişi</a>
-    <a class="btn b3" href="../../index.html?kurum=karabuk&amp;giris=kayit">Yeni Hesap Oluştur</a>
-    <p class="note">Bu sayfa, Karabük Üniversitesi'nin kurumsal açılış sayfası gelene kadar kullanılan geçici sayfadır.</p>
   </div>
+
+  <!-- 2. ANA BEYAZ KURUMSAL HEADER -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <a href="giris.html" class="brand-group">
+        <img src="logo.png" alt="Karabük Üniversitesi Logosu" class="brand-logo">
+        <span class="brand-divider"></span>
+        <div class="brand-titles">
+          <div class="uni-label">T.C. Karabük Üniversitesi</div>
+          <h1>Teknoloji Transfer Ofisi</h1>
+          <div class="sub-label">Fikri ve Sınai Mülkiyet Hakları Dosya Takip Sistemi</div>
+        </div>
+      </a>
+      <nav class="main-nav">
+        <a href="#giris-kapisi" class="active">Sisteme Giriş</a>
+        <a href="#surec">Başvuru &amp; Teslim Süreci</a>
+        <a href="#kapsam">Fikri Mülkiyet Türleri</a>
+        <a href="../../index.html?kurum=karabuk&amp;demo=1"><i class="fas fa-flask"></i> Demo İnceleme</a>
+        <a href="#iletisim">İletişim</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 3. HERO VE GİRİŞ KAPILARI -->
+  <section class="hero-band" id="giris-kapisi">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="hero-kicker">
+          <i class="fas fa-building-columns"></i>
+          Karabük Üniversitesi · Ar-Ge ve İnovasyon Ekosistemi
+        </div>
+        <h2>Buluştan Tescile<br><span>Fikri Mülkiyet Dosya Takibi</span></h2>
+        <p class="lead">
+          Akademisyenlerimizin, öğrencilerimizin, idari personelimizin ve sanayi paydaşlarımızın patent, faydalı model, endüstriyel tasarım ve marka başvurularını ön bildirimden TÜRKPATENT tesciline kadar şeffaf ve güvenli biçimde yönetin.
+        </p>
+        <div class="hero-badges">
+          <div class="hero-badge">
+            <i class="fas fa-file-word"></i>
+            <div>
+              <strong>Dijital Buluş Bildirim Formu</strong>
+              <span>Dilekçe, 13 soruluk BBF ve Ticarileştirme Ön Raporu tek tıkla Word (.docx) çıktısı</span>
+            </div>
+          </div>
+          <div class="hero-badge">
+            <i class="fas fa-magnifying-glass-chart"></i>
+            <div>
+              <strong>Ön Araştırma &amp; Patent Tarama</strong>
+              <span>Espacenet, WIPO, TÜRKPATENT ve EPO OPS tabanlı yenilik inceleme altyapısı</span>
+            </div>
+          </div>
+          <div class="hero-badge">
+            <i class="fas fa-hourglass-half"></i>
+            <div>
+              <strong>TÜRKPATENT Süreç İzleme</strong>
+              <span>Araştırma, bülten yayını, inceleme aşamaları ile hak talebi ve rüçhan hatırlatmaları</span>
+            </div>
+          </div>
+          <div class="hero-badge">
+            <i class="fas fa-shield-halved"></i>
+            <div>
+              <strong>KVKK &amp; Yetki Ayrılığı</strong>
+              <span>Buluşçular yalnızca kendi dosyalarını görür; iç notlar ve ön araştırma TTO'ya özeldir</span>
+            </div>
+          </div>
+        </div>
+        <div class="evrak-alert">
+          <i class="fas fa-triangle-exclamation"></i>
+          <strong>Resmî Başvuru Hatırlatması:</strong> Sistem üzerinden yapılan kayıt ön başvurudur. İndirilen Word çıktısının tüm sayfaları paraflanıp <strong>mavi mürekkepli kalemle</strong> imzalanarak <strong>Rektörlük Evrak Kayıt Birimine elden</strong> teslim edilmeli ve EBYS üzerinden TTO'ya ulaşmalıdır.
+        </div>
+      </div>
+
+      <!-- GİRİŞ KARTI -->
+      <div class="gateway-box">
+        <div class="gateway-head">
+          <img src="logo.png" alt="KBÜ">
+          <div>
+            <h3>KBÜ TTO Giriş Kapısı</h3>
+            <p>Lütfen kullanıcı rolünüze uygun giriş kapısını seçiniz</p>
+          </div>
+        </div>
+
+        <a class="portal-btn btn-buluscu" href="../../index.html?kurum=karabuk&amp;giris=buluscu">
+          <span class="p-icon"><i class="fas fa-lightbulb"></i></span>
+          <span class="p-body">
+            <span class="p-title">Buluşçu / Başvuru Girişi</span>
+            <span class="p-sub">Akademisyen · Öğrenci · İdari Personel · Harici Paydaş</span>
+          </span>
+          <i class="fas fa-chevron-right p-arrow"></i>
+        </a>
+
+        <a class="portal-btn btn-personel" href="../../index.html?kurum=karabuk&amp;giris=personel">
+          <span class="p-icon"><i class="fas fa-id-badge"></i></span>
+          <span class="p-body">
+            <span class="p-title">TTO Personeli Girişi</span>
+            <span class="p-sub">Koordinatör · Koordinatör Yrd. · Şef · TTO Uzmanı</span>
+          </span>
+          <i class="fas fa-chevron-right p-arrow"></i>
+        </a>
+
+        <a class="portal-btn btn-kayit" href="../../index.html?kurum=karabuk&amp;giris=kayit">
+          <span class="p-icon"><i class="fas fa-user-plus"></i></span>
+          <span class="p-body">
+            <span class="p-title">Yeni Buluşçu Hesabı Oluştur</span>
+            <span class="p-sub">Kurumsal e-posta ile kayıt olun ve yeni buluş bildirimi başlatın</span>
+          </span>
+          <i class="fas fa-chevron-right p-arrow"></i>
+        </a>
+
+        <div class="gateway-footer">
+          <a class="demo-link" href="../../index.html?kurum=karabuk&amp;demo=1" title="Örnek veriler ve hazır rollerle sistemi hemen deneyin">
+            <i class="fas fa-flask"></i> Sunum / Demo Modunda Aç
+          </a>
+          <a class="portal-switch" href="../../index.html?portal=1">
+            <i class="fas fa-building-columns"></i> Tüm Kurumlar
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BAŞVURU VE SÜREÇ ADIMLARI -->
+  <section class="section-band" id="surec">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="red-accent">Başvurudan Tescile 4 Adımda Süreç İşleyişi</h2>
+        <span>6769 sayılı Sınai Mülkiyet Kanunu ve KBÜ TTO Yönergesi uyarınca</span>
+      </div>
+      <div class="steps-grid">
+        <div class="kbu-card">
+          <span class="step-num">1. ADIM</span>
+          <h3>Dijital Bildirim ve Word Çıktısı</h3>
+          <p>Buluşçu portaldan ön başvurusunu açar, 13 soruluk Buluş Bildirim Formunu ve Ticarileştirme Ön Raporunu doldurup otomatik oluşturulan paraflı Word (.docx) dosyasını indirir.</p>
+        </div>
+        <div class="kbu-card red-top">
+          <span class="step-num">2. ADIM · ZORUNLU</span>
+          <h3>Mavi Islak İmza ve EBYS Teslimi</h3>
+          <p>Yazdırılan formun her sayfası tüm buluşçularca paraflanır, mavi mürekkepli kalemle imzalanır ve Rektörlük Evrak Kayıt Birimine elden teslim edilerek EBYS ile TTO'ya ulaştırılır.</p>
+        </div>
+        <div class="kbu-card">
+          <span class="step-num">3. ADIM</span>
+          <h3>TTO Ön Araştırma ve Kurul Kararı</h3>
+          <p>TTO uzmanları uluslararası patent veri tabanlarında yenilik ve buluş basamağı taraması yapar; Fikri Mülkiyet Değerlendirme Kurulu üniversite hak sahipliği kararını verir.</p>
+        </div>
+        <div class="kbu-card">
+          <span class="step-num">4. ADIM</span>
+          <h3>TÜRKPATENT Başvurusu ve Tescil</h3>
+          <p>Tarifname hazırlığı tamamlanan dosya TÜRKPATENT'e sunulur. Başvuru numarası, araştırma raporu, bülten yayını, esasa ilişkin inceleme ve tescil aşamaları canlı izlenir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FİKRİ MÜLKİYET TÜRLERİ -->
+  <section class="section-band soft" id="kapsam">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Takip Edilen Fikri ve Sınai Mülkiyet Türleri</h2>
+        <span>Her başvuru türü kendi yasal aşama akışı ve süre hedefleriyle izlenir</span>
+      </div>
+      <div class="ip-grid">
+        <div class="ip-tile">
+          <div class="ip-icon"><i class="fas fa-lightbulb"></i></div>
+          <div>
+            <h4>Patent (Buluş)</h4>
+            <p>Yenilik, buluş basamağı ve sanayiye uygulanabilirlik kriterlerini sağlayan teknik çözümler.</p>
+            <span class="ip-meta">Ort. TÜRKPATENT Süresi: ~30 Ay</span>
+          </div>
+        </div>
+        <div class="ip-tile">
+          <div class="ip-icon"><i class="fas fa-gears"></i></div>
+          <div>
+            <h4>Faydalı Model</h4>
+            <p>Sanayiye uygulanabilir yeni ürün ve mekanik geliştirmeler için hızlı koruma süreci.</p>
+            <span class="ip-meta">Ort. TÜRKPATENT Süresi: ~12 Ay</span>
+          </div>
+        </div>
+        <div class="ip-tile">
+          <div class="ip-icon"><i class="fas fa-pen-ruler"></i></div>
+          <div>
+            <h4>Endüstriyel Tasarım</h4>
+            <p>Ürünün tümünün veya bir parçasının çizgi, şekil, biçim, renk ve doku gibi görünüm özellikleri.</p>
+            <span class="ip-meta">Ort. TÜRKPATENT Süresi: ~6 Ay</span>
+          </div>
+        </div>
+        <div class="ip-tile">
+          <div class="ip-icon"><i class="fas fa-copyright"></i></div>
+          <div>
+            <h4>Marka Tescili</h4>
+            <p>Kurumsal girişim, laboratuvar, proje ve ürün kimliklerinin Nice sınıflarında korunması.</p>
+            <span class="ip-meta">Ort. TÜRKPATENT Süresi: ~7 Ay</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. KURUMSAL FOOTER -->
+  <footer class="kbu-footer" id="iletisim">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h5>Karabük Üniversitesi TTO</h5>
+          <p style="color:#CCCCCC;font-size:12.5px;line-height:1.65;">
+            Üniversitemizde üretilen bilimsel bilginin korunması, ticarileştirilmesi ve sanayi ile buluşturulması süreçlerini yürüten Teknoloji Transfer Ofisi resmi dosya yönetim platformu.
+          </p>
+          <div class="qr-wrap">
+            <img src="kbuqr.png" alt="KBÜ QR Kod">
+            <span>Karabük Üniversitesi Kurumsal Mobil ve Dijital Erişim Karekodu</span>
+          </div>
+        </div>
+        <div>
+          <h5>Giriş Bağlantıları</h5>
+          <ul class="footer-list">
+            <li><a href="../../index.html?kurum=karabuk&amp;giris=buluscu"><i class="fas fa-chevron-right"></i> Buluşçu / Başvuru Girişi</a></li>
+            <li><a href="../../index.html?kurum=karabuk&amp;giris=personel"><i class="fas fa-chevron-right"></i> TTO Personeli Girişi</a></li>
+            <li><a href="../../index.html?kurum=karabuk&amp;giris=kayit"><i class="fas fa-chevron-right"></i> Yeni Buluşçu Kaydı</a></li>
+            <li><a href="../../index.html?kurum=karabuk&amp;demo=1"><i class="fas fa-chevron-right"></i> Örnek Verilerle Demo</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5>Kurumsal Bağlantılar</h5>
+          <ul class="footer-list">
+            <li><a href="https://www.karabuk.edu.tr/" target="_blank" rel="noopener"><i class="fas fa-chevron-right"></i> Karabük Üniversitesi</a></li>
+            <li><a href="https://ebys.karabuk.edu.tr/" target="_blank" rel="noopener"><i class="fas fa-chevron-right"></i> Elektronik Belge Yönetimi (EBYS)</a></li>
+            <li><a href="https://unis.karabuk.edu.tr/" target="_blank" rel="noopener"><i class="fas fa-chevron-right"></i> Akademik Veri Sistemi (UNIS)</a></li>
+            <li><a href="https://www.turkpatent.gov.tr/" target="_blank" rel="noopener"><i class="fas fa-chevron-right"></i> Türk Patent ve Marka Kurumu</a></li>
+            <li><a href="https://worldwide.espacenet.com/" target="_blank" rel="noopener"><i class="fas fa-chevron-right"></i> EPO Espacenet Patent Arama</a></li>
+          </ul>
+        </div>
+        <div class="contact-block">
+          <h5>İletişim</h5>
+          <p><i class="fas fa-location-dot"></i><span>Karabük Üniversitesi Demir Çelik Kampüsü, Teknoloji Transfer Ofisi Koordinatörlüğü, Balıklar Kayası Mevkii 78050 Merkez / KARABÜK</span></p>
+          <p><i class="fas fa-phone"></i><span>Çağrı Merkezi: 444 0 478</span></p>
+          <p><i class="fas fa-globe"></i><span>www.karabuk.edu.tr</span></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; Karabük Üniversitesi Teknoloji Transfer Ofisi — Tüm Hakları Saklıdır.</span>
+        <span>Fikri ve Sınai Mülkiyet Dosya Takip Platformu</span>
+      </div>
+    </div>
+  </footer>
+
 </body>
 </html>
